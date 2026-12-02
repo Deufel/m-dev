@@ -38,7 +38,7 @@ def _(mo):
         Project         — the whole thing (meta + modules)
           Meta          — from pyproject.toml
           init_extras   — from _init.py to inject dunder to the init [0.4.2]
-          Module[]      — one per notebook file
+          Module[]      — one per notebook file (internal if its name starts with _)
             Import[]    — import statements
             Const[]     — constant assignments from setup
             Setup[]     — other setup cell code
@@ -224,7 +224,7 @@ def _(mo):
 @dataclass
 class Module:
     "A parsed notebook file containing imports, setup, and exports."
-    name: str              # e.g. 'core' (prefix stripped)
+    name: str              # e.g. 'core' (prefix stripped, renames applied)
     nb_stem: str = ''      # e.g. 'a_core' (original filename stem)
     imports: list[Import]  = field(default_factory=list)
     consts: list[Const]    = field(default_factory=list)
@@ -237,18 +237,23 @@ class Module:
         return len(self.exports) > 0
 
     @property
+    def internal(self) -> bool:
+        "True for a private module (name starts with `_`): built, but not re-exported or documented."
+        return self.name.startswith('_')
+
+    @property
     def public_exports(
         self, # Module instance
     ) -> list[Export]:  # exports visible in __init__.py
-        "Exports that are part of the public API."
-        return [e for e in self.exports if e.public]
+        "Exports that are part of the public API. Always empty for an internal module."
+        return [] if self.internal else [e for e in self.exports if e.public]
 
     @property
     def documented_exports(
         self, # Module instance
     ) -> list[Export]:  # exports included in documentation
         "Exports that should appear in docs."
-        return [e for e in self.exports if e.public]
+        return self.public_exports
 
 
 @app.class_definition
@@ -288,6 +293,20 @@ class Project:
     ) -> list[str]:  # list of module names
         "All module names in build order."
         return [m.name for m in self.modules]
+
+    @property
+    def mod_map(
+        self, # Project instance
+    ) -> dict[str, str]:  # notebook stem → module name, e.g. {'a_types': 'types'}
+        "Map each notebook file stem to the module it builds to."
+        return {m.nb_stem: m.name for m in self.modules}
+
+    @property
+    def documented_modules(
+        self, # Project instance
+    ) -> list[Module]:  # modules that appear in the docs
+        "Modules with at least one documented export (internal modules never qualify)."
+        return [m for m in self.modules if m.documented_exports]
 
     @property
     def nonempty_modules(

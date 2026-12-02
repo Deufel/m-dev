@@ -6,7 +6,6 @@ datastar-pro-rocket.js
 
 
 # Generated package files
-pyproject.toml
 dist/
 build/
 *.egg-info/

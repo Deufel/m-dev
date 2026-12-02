@@ -110,7 +110,7 @@ class ParsedFile:
 @dataclass
 class Module:
     "A parsed notebook file containing imports, setup, and exports."
-    name: str              # e.g. 'core' (prefix stripped)
+    name: str              # e.g. 'core' (prefix stripped, renames applied)
     nb_stem: str = ''      # e.g. 'a_core' (original filename stem)
     imports: list[Import]  = field(default_factory=list)
     consts: list[Const]    = field(default_factory=list)
@@ -123,18 +123,23 @@ class Module:
         return len(self.exports) > 0
 
     @property
+    def internal(self) -> bool:
+        "True for a private module (name starts with `_`): built, but not re-exported or documented."
+        return self.name.startswith('_')
+
+    @property
     def public_exports(
         self, # Module instance
     ) -> list[Export]:  # exports visible in __init__.py
-        "Exports that are part of the public API."
-        return [e for e in self.exports if e.public]
+        "Exports that are part of the public API. Always empty for an internal module."
+        return [] if self.internal else [e for e in self.exports if e.public]
 
     @property
     def documented_exports(
         self, # Module instance
     ) -> list[Export]:  # exports included in documentation
         "Exports that should appear in docs."
-        return [e for e in self.exports if e.public]
+        return self.public_exports
 
 @dataclass
 class Meta:
@@ -170,6 +175,20 @@ class Project:
     ) -> list[str]:  # list of module names
         "All module names in build order."
         return [m.name for m in self.modules]
+
+    @property
+    def mod_map(
+        self, # Project instance
+    ) -> dict[str, str]:  # notebook stem → module name, e.g. {'a_types': 'types'}
+        "Map each notebook file stem to the module it builds to."
+        return {m.nb_stem: m.name for m in self.modules}
+
+    @property
+    def documented_modules(
+        self, # Project instance
+    ) -> list[Module]:  # modules that appear in the docs
+        "Modules with at least one documented export (internal modules never qualify)."
+        return [m for m in self.modules if m.documented_exports]
 
     @property
     def nonempty_modules(
@@ -208,11 +227,11 @@ def read_project(
     init_extras, modules = ParsedFile([], [], [], []), []
     for f in sorted(nbs.glob('*.py')):
         if f.name == cfg.init:
-            init_extras = _parse_file(f, cfg)
+            init_extras = internal_parse_file(f, cfg)
             continue
-        name = _module_name(f, cfg)
+        name = internal_module_name(f, cfg)
         if name is None: continue
-        parsed = _parse_file(f, cfg)
+        parsed = internal_parse_file(f, cfg)
         modules.append(Module(
             name    = name,
             nb_stem = f.stem,
@@ -236,10 +255,10 @@ def build(
     if pkg.exists(): shutil.rmtree(pkg)
     pkg.mkdir(parents=True, exist_ok=True)
 
-    mod_names = proj.mod_names
+    mod_map = proj.mod_map
     for mod in proj.modules:
         if mod.name != 'index' and mod.has_exports:
-            internal_write_module(pkg / f'{mod.name}.py', mod, mod_names)
+            internal_write_module(pkg / f'{mod.name}.py', mod, mod_map)
 
     internal_write_init(pkg / '__init__.py', proj)
     if cfg.app_parts:
@@ -253,31 +272,19 @@ def bundle(
 ) -> str:                    # path to bundled file
     "Bundle all modules into a single Python file with PEP 723 deps."
     cfg, meta = proj.config, proj.meta
-    mod_names = set(proj.mod_names)
+    nb_stems = set(proj.mod_map)
 
-    # Collect external imports, deduplicate
+    # Collect external imports, deduplicate; cross-notebook imports are dropped
     seen_imports: set[str] = set()
     external_imports: list[str] = []
     dep_modules: set[str] = set()
 
     for mod in proj.modules:
         for imp in mod.imports:
-            is_local = False
-            if imp.src.startswith('from '):
-                parts = imp.src.split()
-                if len(parts) >= 2:
-                    root_mod = re.sub(r'^[a-z]_', '', parts[1]).split('.')[0]
-                    if root_mod in mod_names: is_local = True
-                    elif parts[1].split('.')[0] not in sys.stdlib_module_names:
-                        dep_modules.add(parts[1].split('.')[0])
-            elif imp.src.startswith('import '):
-                parts = imp.src.split()
-                if len(parts) >= 2:
-                    root_mod = parts[1].split('.')[0]
-                    if root_mod not in sys.stdlib_module_names:
-                        dep_modules.add(root_mod)
-
-            if not is_local and imp.src not in seen_imports:
+            roots = internal_import_roots(imp.src)
+            if any(r in nb_stems for r in roots): continue
+            dep_modules.update(r for r in roots if r not in sys.stdlib_module_names)
+            if imp.src not in seen_imports:
                 seen_imports.add(imp.src)
                 external_imports.append(imp.src)
 
@@ -286,23 +293,30 @@ def bundle(
     header = f'# /// script\n# dependencies = [{deps_str}]\n# ///'
 
     imports = '\n'.join(external_imports)
-    consts  = '\n'.join(c.src for m in proj.modules for c in m.consts)
-    setup   = '\n'.join(s.src for m in proj.modules for s in m.setup)
 
-    # Apply renames to exports and fix cross-references
-    exports = '\n\n'.join(
-        internal_apply_renames(e.clean_src, e.name, e.final_name)
-        for m in proj.modules for e in m.exports
+    # Modules in build order, each as consts → setup → exports, so a module's
+    # setup code can use anything defined by the modules before it.
+    body = '\n\n'.join(
+        part
+        for m in proj.modules
+        for part in (
+            '\n'.join(c.src for c in m.consts),
+            '\n'.join(s.src for s in m.setup),
+            '\n\n'.join(internal_apply_renames(e.clean_src, e.name, e.final_name) for e in m.exports),
+        )
+        if part.strip()
     )
+
+    # Fix cross-references to renamed symbols
     rename_map = {
         e.name: e.final_name
         for m in proj.modules for e in m.exports
         if e.final_name != e.name
     }
     for old, new in rename_map.items():
-        exports = re.sub(rf'\b{re.escape(old)}\b', new, exports)
+        body = re.sub(rf'\b{re.escape(old)}\b', new, body)
 
-    sections = [header, imports, consts, setup, exports]
+    sections = [header, imports, body]
 
     if cfg.app_parts:
         sections.append(internal_entry_point_src(cfg.app_parts))
@@ -327,7 +341,7 @@ def render_llms(
 ) -> str:                   # llms.txt content
     "Render llms.txt — module index with export names."
     lines = [f"# {proj.meta.name}\n", f"> {proj.meta.desc}\n"]
-    for mod in proj.nonempty_modules:
+    for mod in proj.documented_modules:
         names = ', '.join(e.final_name for e in mod.documented_exports)
         if names:
             lines.append(f"- [{mod.name}](/{mod.name}): {names}")
@@ -339,7 +353,7 @@ def render_llms_full(
 ) -> str:          # llms-full.txt content
     "Render llms-full.txt — complete cleaned source."
     parts = [f"# {proj.meta.name}\n\n> {proj.meta.desc}\n"]
-    for mod in proj.nonempty_modules:
+    for mod in proj.documented_modules:
         documented = mod.documented_exports
         if not documented: continue
         parts.append(f"## {mod.name}\n")
@@ -366,16 +380,9 @@ def publish(
     proj: Project,  # complete parsed project
     test: bool = True, # True for TestPyPI, False for PyPI
 ):
-    "Build package and publish to PyPI."
+    "Build package and publish to PyPI. Credentials are left to `uv publish`."
     section = 'testpypi' if test else 'pypi'
     target  = 'TestPyPI' if test else 'PyPI'
-
-    creds = internal_read_pypirc(section)
-    if not creds: return
-    username, password = creds
-
-    preview = password[:9] + '...' if password.startswith('pypi-') else '****'
-    print(f"Authenticated as {username} ({preview})")
 
     print("Building package from notebooks...")
     build(proj)
@@ -384,20 +391,14 @@ def publish(
     print("Building distribution...")
     subprocess.run(['uv', 'build'], check=True)
 
+    env = dict(os.environ)
+    if any(k in env for k in ENV_KEYS): print("Using credentials from the environment.")
+    elif (rc := internal_pypirc_env(section)): env.update(rc); print("Using credentials from ~/.pypirc.")
+    else: print(f"No stored credentials: uv will ask. Username is __token__, password is an API token from {TOKEN_URLS[section]}")
+
     print(f"Publishing to {target}...")
-    try:
-        subprocess.run([
-            'uv', 'publish',
-            '--publish-url', PYPI_URLS[section],
-            '--username', username,
-            '--password', password,
-        ], capture_output=True, text=True, check=True)
-        print(f"Published to {target}!")
-    except subprocess.CalledProcessError as e:
-        if '403' in (e.stderr or ''):
-            print(f"Auth failed. Token may be expired. Regenerate at {TOKEN_URLS[section]}")
-        else:
-            print(f"Publish failed: {e.stderr}")
+    done = subprocess.run(['uv', 'publish', '--publish-url', PYPI_URLS[section]], env=env)
+    print(f"Published to {target}!" if done.returncode == 0 else f"Publish failed. If it was a 403, make a new token at {TOKEN_URLS[section]}")
 
 ## cli
 
@@ -488,213 +489,126 @@ def method_signature_text(
 def render_export(
     mod,  # parent Module (for anchor id)
     exp,  # Export to render
-):        # a <section> tag for this export
-    "Render one export: heading, signature block, methods (if class), full source disclosure."
-    parts = [
-        h.h3(id=_export_id(mod, exp))(exp.final_name),
-    ]
+):        # an <article> for this export
+    "Render one export: name, kind chip, signature block, methods (if class), full source disclosure."
+    body = []
 
     # If the final name differs from the original, show that
     if exp.final_name != exp.name:
-        parts.append(h.small({"style": "--contrast: 0.6"})(
-            "originally ", h.code(exp.name),
-        ))
+        body.append(h.small("originally ", h.code(esc(exp.name))))
 
-    # Signature + docstring as one highlighted code block
-    parts.append(h.pre()(h.code({"class": "python"})(signature_text(exp))))
+    # Signature + docstring as one code block
+    body.append(internal_code(signature_text(exp)))
 
-    # For classes: render each method as a nested signature block
-    if exp.methods:
-        parts.append(h.h4({"style": "--contrast: 0.7"})("Methods"))
-        for m in exp.methods:
-            if m.name.startswith('_') and m.name != '__init__':
-                continue  # skip private methods except __init__
-            parts.append(h.pre()(h.code({"class": "python"})(method_signature_text(m))))
+    # For classes: each method as its own signature block (private ones skipped, except __init__)
+    methods = [m for m in exp.methods if not m.name.startswith('_') or m.name == '__init__']
+    if methods:
+        body.append(h.h4("Methods"))
+        body.extend(internal_code(method_signature_text(m)) for m in methods)
 
     # Full source, collapsed by default
-    parts.append(h.details(
-        h.summary({"style": "--contrast: 0.7; cursor: pointer"})("Source"),
-        h.pre()(h.code({"class": "python"})(exp.clean_src)),
-    ))
+    body.append(h.details(h.summary("Source"), internal_code(exp.clean_src)))
 
-    return h.section({"class": "surface stack"})(*parts)
+    return h.article(
+        h.h3(esc(exp.final_name)),
+        h.span(exp.kind.value),
+        h.div(body),
+        id=internal_export_id(mod, exp),
+    )
 
-# ── Module-setup block (imports / consts / setup) ────────────────────────────
-
+# ── Module rendering (one <section> per module) ──────────────────────────────
 
 def render_module_setup(
     mod, # Module containing imports/consts/setup lists
-):       # a <details> tag if there's setup content, else None
+):       # a <details> element if there's setup content, else None
     "Render the module's imports / consts / setup inside a collapsed <details>."
-    has_any = mod.imports or mod.consts or mod.setup
-    if not has_any: return None
-
-    blocks = []
-    if mod.imports:
-        src = '\n'.join(i.src for i in mod.imports)
-        blocks.append(h.div(
-            h.small({"style": "--contrast: 0.6"})("IMPORTS"),
-            h.pre()(h.code({"class": "python"})(src)),
-        ))
-    if mod.consts:
-        src = '\n'.join(c.src for c in mod.consts)
-        blocks.append(h.div(
-            h.small({"style": "--contrast: 0.6"})("CONSTANTS"),
-            h.pre()(h.code({"class": "python"})(src)),
-        ))
-    if mod.setup:
-        src = '\n'.join(s.src for s in mod.setup)
-        blocks.append(h.div(
-            h.small({"style": "--contrast: 0.6"})("SETUP"),
-            h.pre()(h.code({"class": "python"})(src)),
-        ))
-
-    return h.details({"class": "surface stack"},
-        h.summary({"style": "--contrast: 0.7; cursor: pointer"})("Module setup"),
-        *blocks,
+    blocks = [
+        (label, '\n'.join(x.src for x in items))
+        for label, items in (('Imports', mod.imports), ('Constants', mod.consts), ('Setup', mod.setup))
+        if items
+    ]
+    if not blocks: return None
+    return h.details(
+        h.summary("Module setup"),
+        h.div([(h.h4(label), internal_code(src)) for label, src in blocks]),
     )
 
-# ── Module rendering (one tab panel per module) ──────────────────────────────
-
-def render_module_panel(
+def render_module(
     mod, # Module to render
-):       # a <div> panel that shows/hides based on $current
-    "Render one module's content as a panel (hidden unless $current matches)."
-    children = [
-        h.h2({"id": mod.name})(mod.name),
-    ]
-
-    setup_block = render_module_setup(mod)
-    if setup_block is not None:
-        children.append(setup_block)
-
-    for exp in mod.public_exports:
-        children.append(render_export(mod, exp))
-
-    return h.div(
-        {"data-show": f"$current === '{mod.name}'",
-         "class": "stack"},
-        *children,
+):       # a <section> with the module heading, setup disclosure and exports
+    "Render one module: heading, collapsed setup, then every public export."
+    return h.section(
+        h.h2(esc(mod.name)),
+        render_module_setup(mod),
+        [render_export(mod, exp) for exp in mod.public_exports],
+        id=mod.name,
     )
 
-# ── Navigation & sidebar ─────────────────────────────────────────────────────
-
-def render_tabs(
-    proj, # Project
-):        # nav element with a button per module
-    "Render the tab strip — each button flips $current to that module name."
-    modules = proj.nonempty_modules
-    buttons = [
-        h.button(
-            {"class": "btn",
-             "data-on:click": f"$current = '{m.name}'",
-             "data-class": f"{{active: $current === '{m.name}'}}"},
-            m.name,
-        )
-        for m in modules
-    ]
-    return h.div({"class": "stack"})(*buttons)
+# ── Table of contents ────────────────────────────────────────────────────────
 
 def render_sidebar(
     proj, # Project
-):        # aside content — per-module on-this-page lists (only active one visible)
-    "Render the 'on this page' sidebar, scoped to the active module."
-    lists = []
-    for mod in proj.nonempty_modules:
-        if not mod.public_exports: continue
-        items = [
-            h.li(h.a({
-                "href": f"#{_export_id(mod, exp)}",
-                "data-on:click": f"$current = '{mod.name}'",
-            })(exp.final_name))
-            for exp in mod.public_exports
-        ]
-        lists.append(h.div(
-            {"data-show": f"$current === '{mod.name}'"},
-            h.small({"style": "--contrast: 0.6"})("ON THIS PAGE"),
-            h.ul({"role": "list", "class": "stack", "style": "--space: -1"},
-                 *items),
-        ))
-    return h.div({"class": "stack"})(*lists)
+):        # <nav> with one linked list per module
+    "Render the table of contents: every module with links to its exports."
+    return h.nav(
+        h.section(
+            h.h2(h.a(esc(mod.name), href=f"#{mod.name}")),
+            h.ul(
+                h.li(h.a(esc(exp.final_name), href=f"#{internal_export_id(mod, exp)}"))
+                for exp in mod.public_exports
+            ),
+        )
+        for mod in proj.documented_modules
+    )
 
 # ── Header ───────────────────────────────────────────────────────────────────
 
 def render_header(
     proj, # Project
-):        # header content with name, version, description, optional repo link
-    "Render the top-of-page project header."
+):        # (title block, links block) — the two children of <header>
+    "Render the page header: name, version and description on the left, project links on the right."
     meta = proj.meta
-    title_bits = [meta.name or 'Untitled']
-    if meta.version:
-        title_bits.append(h.small({"style": "--contrast: 0.6"})(f"v{meta.version}"))
-
-    children = [
-        h.div({"class": "cluster", "style": "justify-content: flex-start"},
-              *title_bits),
-    ]
-    if meta.desc:
-        children.append(h.p(meta.desc))
-    if meta.repo_url:
-        children.append(h.p(h.a({"href": meta.repo_url})(meta.repo_url)))
-    return h.div({"class": "stack"})(*children)
+    links = [
+        h.a(esc(url.split('://', 1)[-1].rstrip('/')), href=url)
+        for url in meta.urls.values()
+    ] + [h.a("llms.txt", href="llms.txt"), h.a("llms-full.txt", href="llms-full.txt")]
+    return (
+        h.div(
+            h.h1(esc(meta.name or 'Untitled'), meta.version and h.small(f"v{esc(meta.version)}")),
+            meta.desc and h.p(esc(meta.desc)),
+        ),
+        h.address(links),
+    )
 
 # ── Full page ────────────────────────────────────────────────────────────────
 
 def render_page(
     proj, # the complete parsed Project
-):        # a Safe string of the complete HTML document
-    "Assemble the full HTML page for a Project."
-    modules = proj.nonempty_modules
+):        # the complete HTML document as a string
+    "Assemble the full single-page HTML document for a Project. Self-contained: inline CSS, no scripts."
+    modules = proj.documented_modules
     if not modules:
-        return h.html_doc(h.head(h.title("No modules")), h.body(h.p("Empty project")))
+        return page(h.head(h.title("No modules")), h.body(h.p("Empty project")))
 
-    # Initial signal: show the first module
-    init_current = modules[0].name
-
-    # On load: if the URL hash contains a module_export anchor, switch to that module.
-    # Expression parses '#utils_foo' → 'utils' and sets $current if it's a valid module.
-    module_names_js = json.dumps([m.name for m in modules])
-    on_load = (
-        f"const mods = {module_names_js}; "
-        "const hash = location.hash.slice(1); "
-        "if (!hash) return; "
-        # If hash is a plain module name, use it. Otherwise strip to first '_' segment.
-        "const exact = mods.includes(hash) ? hash : null; "
-        "const prefix = hash.includes('_') ? hash.split('_')[0] : null; "
-        "const match = exact || (mods.includes(prefix) ? prefix : null); "
-        "if (match) $current = match;"
-    )
-
-    body_content = h.body(
-        {"class": "app",
-         "data-signals": json.dumps({"current": init_current}),
-         "data-init": on_load},
-        h.header({"id": "header", "style": "padding: var(--s)"})(
-            render_header(proj),
-        ),
-        h.nav({"id": "nav", "style": "padding: var(--s)"})(
-            render_tabs(proj),
-        ),
-        h.main({"id": "main", "class": "surface", "style": "padding: var(--s)"},
-            *[render_module_panel(m) for m in modules],
-        ),
-        h.aside({"id": "aside", "style": "padding: var(--s)"})(
-            render_sidebar(proj),
-        ),
-    )
-
+    name = proj.meta.name or 'Documentation'
     head_content = h.head(
         h.meta(charset="utf-8"),
         h.meta(name="viewport", content="width=device-width, initial-scale=1"),
-        h.title(f"{proj.meta.name} docs" if proj.meta.name else "Documentation"),
-        h.Favicon("📚"),
-        h.Color_type_css(),
-        h.Pointer(),
-        h.Highlight(),
-        h.Datastar(),
+        proj.meta.desc and h.meta(name="description", content=proj.meta.desc),
+        h.title(esc(f"{name} docs" if proj.meta.name else name)),
+        internal_favicon(name[0].upper()),
+        h.style(internal_css_base()),
     )
-
-    return h.html_doc(head_content, body_content)
+    body_content = h.body(
+        h.div(
+            h.style(internal_css_sheet()),
+            h.header(render_header(proj)),
+            h.main(h.style(internal_css_main()), [render_module(m) for m in modules]),
+            h.aside(h.style(internal_css_aside()), render_sidebar(proj)),
+            cls="sheet",
+        ),
+    )
+    return page(head_content, body_content)
 
 def build_docs_html(
     proj,       # complete parsed Project

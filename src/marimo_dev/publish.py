@@ -1,58 +1,42 @@
 from pathlib import Path
-import configparser, shutil, subprocess
+import configparser, os, shutil, subprocess
 from .types import Project
 from .build_pkg import build
 
 PYPI_URLS = {'testpypi': 'https://test.pypi.org/legacy/', 'pypi': 'https://upload.pypi.org/legacy/'}
+ENV_KEYS = ('UV_PUBLISH_TOKEN', 'UV_PUBLISH_PASSWORD')
 TOKEN_URLS = {'testpypi': 'https://test.pypi.org/manage/account/', 'pypi': 'https://pypi.org/manage/account/'}
 
 """
     marimo-dev publish.
 
     Build distribution and upload to PyPI.
-    Reads credentials from ~/.pypirc, calls uv build + uv publish.
+    Calls uv build + uv publish. Credentials are uv's business: UV_PUBLISH_TOKEN,
+    a prompt, or trusted publishing in CI. ~/.pypirc is used only if it exists.
 
     Public API:
         publish(project, test) -> None
     """
 
-def _read_pypirc(
+def _pypirc_env(
     section: str, # 'testpypi' or 'pypi'
-) -> tuple[str, str]|None:  # (username, password) or None on failure
-    "Read credentials from ~/.pypirc. Prints error and returns None on failure."
+) -> dict[str, str]: # UV_PUBLISH_* variables, or {} when ~/.pypirc has nothing for this section
+    "Optional fallback: turn a `~/.pypirc` section into environment variables for `uv publish`."
     pypirc = Path.home() / '.pypirc'
-    url = TOKEN_URLS[section]
-
-    if not pypirc.exists():
-        print(f"No ~/.pypirc found. Create a token at {url}"); return None
-
+    if not pypirc.exists(): return {}
     cfg = configparser.ConfigParser()
     cfg.read(pypirc)
-
-    if section not in cfg:
-        print(f"No [{section}] in ~/.pypirc. Create a token at {url}"); return None
-
-    password = cfg[section].get('password', '')
-    if not password:
-        print(f"No password in [{section}]. Create a token at {url}"); return None
-
-    username = cfg[section].get('username', '__token__')
-    return (username, password)
+    password = cfg[section].get('password', '') if section in cfg else ''
+    if not password: return {}
+    return {'UV_PUBLISH_USERNAME': cfg[section].get('username', '__token__'), 'UV_PUBLISH_PASSWORD': password}
 
 def publish(
     proj: Project,  # complete parsed project
     test: bool = True, # True for TestPyPI, False for PyPI
 ):
-    "Build package and publish to PyPI."
+    "Build package and publish to PyPI. Credentials are left to `uv publish`."
     section = 'testpypi' if test else 'pypi'
     target  = 'TestPyPI' if test else 'PyPI'
-
-    creds = _read_pypirc(section)
-    if not creds: return
-    username, password = creds
-
-    preview = password[:9] + '...' if password.startswith('pypi-') else '****'
-    print(f"Authenticated as {username} ({preview})")
 
     print("Building package from notebooks...")
     build(proj)
@@ -61,17 +45,11 @@ def publish(
     print("Building distribution...")
     subprocess.run(['uv', 'build'], check=True)
 
+    env = dict(os.environ)
+    if any(k in env for k in ENV_KEYS): print("Using credentials from the environment.")
+    elif (rc := _pypirc_env(section)): env.update(rc); print("Using credentials from ~/.pypirc.")
+    else: print(f"No stored credentials: uv will ask. Username is __token__, password is an API token from {TOKEN_URLS[section]}")
+
     print(f"Publishing to {target}...")
-    try:
-        subprocess.run([
-            'uv', 'publish',
-            '--publish-url', PYPI_URLS[section],
-            '--username', username,
-            '--password', password,
-        ], capture_output=True, text=True, check=True)
-        print(f"Published to {target}!")
-    except subprocess.CalledProcessError as e:
-        if '403' in (e.stderr or ''):
-            print(f"Auth failed. Token may be expired. Regenerate at {TOKEN_URLS[section]}")
-        else:
-            print(f"Publish failed: {e.stderr}")
+    done = subprocess.run(['uv', 'publish', '--publish-url', PYPI_URLS[section]], env=env)
+    print(f"Published to {target}!" if done.returncode == 0 else f"Publish failed. If it was a 403, make a new token at {TOKEN_URLS[section]}")

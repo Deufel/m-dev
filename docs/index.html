@@ -1,86 +1,170 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>marimo-dev docs</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Deufel/toolbox@latest/css/style.css">
-    <script src="https://cdn.jsdelivr.net/gh/Deufel/toolbox@latest/js/pointer_events.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/gh/Deufel/toolbox@latest/js/highlight.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@main/bundles/datastar.js"></script>
-  </head>
-  <body class="app" data-signals="{&quot;current&quot;: &quot;types&quot;}" data-init="const mods = [&quot;types&quot;, &quot;parse&quot;, &quot;build_pkg&quot;, &quot;build_docs&quot;, &quot;publish&quot;, &quot;cli&quot;, &quot;build_docs_html&quot;]; const hash = location.hash.slice(1); if (!hash) return; const exact = mods.includes(hash) ? hash : null; const prefix = hash.includes(&#x27;_&#x27;) ? hash.split(&#x27;_&#x27;)[0] : null; const match = exact || (mods.includes(prefix) ? prefix : null); if (match) $current = match;">
-    <header id="header" style="padding: var(--s)">
-      <div class="stack">
-        <div class="cluster" style="justify-content: flex-start">
-          marimo-dev
-          <small style="--contrast: 0.6">v0.4.5</small>
-        </div>
-        <p>Build and publish (functional/immutable) python packages from marimo notebooks</p>
-      </div>
-    </header>
-    <nav id="nav" style="padding: var(--s)">
-      <div class="stack">
-        <button class="btn" data-on:click="$current = &#x27;types&#x27;" data-class="{active: $current === &#x27;types&#x27;}">types</button>
-        <button class="btn" data-on:click="$current = &#x27;parse&#x27;" data-class="{active: $current === &#x27;parse&#x27;}">parse</button>
-        <button class="btn" data-on:click="$current = &#x27;build_pkg&#x27;" data-class="{active: $current === &#x27;build_pkg&#x27;}">build_pkg</button>
-        <button class="btn" data-on:click="$current = &#x27;build_docs&#x27;" data-class="{active: $current === &#x27;build_docs&#x27;}">build_docs</button>
-        <button class="btn" data-on:click="$current = &#x27;publish&#x27;" data-class="{active: $current === &#x27;publish&#x27;}">publish</button>
-        <button class="btn" data-on:click="$current = &#x27;cli&#x27;" data-class="{active: $current === &#x27;cli&#x27;}">cli</button>
-        <button class="btn" data-on:click="$current = &#x27;build_docs_html&#x27;" data-class="{active: $current === &#x27;build_docs_html&#x27;}">build_docs_html</button>
-      </div>
-    </nav>
-    <main id="main" class="surface" style="padding: var(--s)">
-      <div data-show="$current === &#x27;types&#x27;" class="stack">
-        <h2 id="types">types</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">from dataclasses import dataclass, field
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Build and publish (functional/immutable) python packages from marimo notebooks"><title>marimo-dev docs</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22white%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2224%22%20text-anchor%3D%22middle%22%20font-family%3D%22Times%20New%20Roman,%20serif%22%20font-weight%3D%22700%22%20font-size%3D%2228%22%20fill%3D%22black%22%3EM%3C/text%3E%3C/svg%3E"><style>
+html { background: #f0f0f0; }
+body {
+    margin: 0;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: black;
+}
+.sheet {
+    box-sizing: border-box;
+    max-inline-size: 70rem;
+    margin: 2rem auto;
+    padding: 3rem;
+    background: white;
+    box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.15);
+}
+a { color: inherit; }
+code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8em;
+    font-variant-ligatures: none;
+}
+pre {
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    border-inline-start: 1px solid black;
+    line-height: 1.35;
+    overflow-x: auto;
+}
+pre code { font-size: inherit; }
+@media (max-width: 48rem) {
+    html { background: white; }
+    .sheet { margin: 0; padding: 1.25rem; box-shadow: none; }
+}
+@media print {
+    html { background: white; }
+    .sheet { max-inline-size: none; margin: 0; padding: 0; box-shadow: none; }
+    details > summary { display: none; }
+}
+</style></head><body><div class="sheet"><style>
+@scope {
+    :scope {
+        display: grid;
+        grid-template:
+            "header header" auto
+            "main   aside"  1fr
+            / minmax(0, 3fr) minmax(0, 1fr);
+        column-gap: 2rem;
+        row-gap: 1.5rem;
+    }
+    > header {
+        grid-area: header;
+        padding-block-end: 1rem;
+        border-block-end: 1px solid black;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: 2rem;
+        align-items: end;
+    }
+    > main  { grid-area: main; }
+    > aside {
+        grid-area: aside;
+        padding-inline-start: 1.5rem;
+        border-inline-start: 1px solid black;
+    }
+    > header h1 { margin: 0 0 0.25rem; font-size: 2rem; line-height: 1.1; }
+    > header h1 small { margin-inline-start: 0.4em; font-size: 0.5em; font-weight: 400; opacity: 0.7; }
+    > header p { margin: 0; font-size: 1.15rem; opacity: 0.8; }
+    > header address {
+        font-style: normal;
+        text-align: end;
+        font-size: 0.95rem;
+        line-height: 1.35;
+        display: flex;
+        flex-direction: column;
+    }
+    > header address a { text-decoration: none; }
+    > header address a:hover { text-decoration: underline; }
+
+    @media (max-width: 48rem) {
+        :scope {
+            grid-template:
+                "header" auto
+                "aside"  auto
+                "main"   1fr
+                / minmax(0, 1fr);
+        }
+        > header { grid-template-columns: minmax(0, 1fr); row-gap: 0.5rem; }
+        > header address { text-align: start; }
+        > aside {
+            padding-inline-start: 0;
+            padding-block-end: 1rem;
+            border-inline-start: 0;
+            border-block-end: 1px solid black;
+        }
+    }
+    @media print {
+        :scope { display: block; }
+        > aside { display: none; }
+        > header { margin-block-end: 1.5rem; }
+    }
+}
+</style><header><div><h1>marimo-dev<small>v0.5.1</small></h1><p>Build and publish (functional/immutable) python packages from marimo notebooks</p></div><address><a href="https://github.com/deufel/m-dev">github.com/deufel/m-dev</a><a href="https://pypi.org/project/marimo-dev/">pypi.org/project/marimo-dev</a><a href="llms.txt">llms.txt</a><a href="llms-full.txt">llms-full.txt</a></address></header><main><style>
+@scope {
+    :scope { display: flex; flex-direction: column; gap: 2.5rem; }
+    section { display: flex; flex-direction: column; gap: 1.5rem; scroll-margin-block-start: 1rem; }
+    section > h2 {
+        margin: 0;
+        padding-block-end: 0.3rem;
+        border-block-end: 1px solid rgba(0, 0, 0, 0.4);
+        font-size: 1.5rem;
+        line-height: 1.1;
+    }
+    article {
+        display: grid;
+        grid-template:
+            "name kind" auto
+            "body body" auto
+            / minmax(0, 1fr) auto;
+        column-gap: 1rem;
+        row-gap: 0.45rem;
+        scroll-margin-block-start: 1rem;
+    }
+    article > h3 { grid-area: name; margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+    article > span {
+        grid-area: kind;
+        align-self: baseline;
+        padding: 0.1em 0.5em;
+        border: 1px solid rgba(0, 0, 0, 0.4);
+        border-radius: 999px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+    article > div { grid-area: body; display: flex; flex-direction: column; gap: 0.5rem; }
+    article:target > h3 { text-decoration: underline; }
+    small { opacity: 0.7; }
+    h4 {
+        margin: 0.3rem 0 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0.6;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    details > summary { cursor: pointer; font-size: 0.9rem; opacity: 0.7; }
+    details[open] > summary { margin-block-end: 0.4rem; }
+    details > div { display: flex; flex-direction: column; gap: 0.5rem; }
+}
+</style><section id="types"><h2>types</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path</code>
-            </pre>
-          </div>
-          <div>
-            <small style="--contrast: 0.6">CONSTANTS</small>
-            <pre>
-              <code class="python">EXPORT_DECORATORS = (&#x27;app.function&#x27;, &#x27;app.class_definition&#x27;)</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="types_rename">rename</h3>
-          <pre>
-            <code class="python">def rename(
+from pathlib import Path</code></pre><h4>Constants</h4><pre><code>EXPORT_DECORATORS = ('app.function', 'app.class_definition')</code></pre></div></details><article id="types_rename"><h3>rename</h3><span>func</span><div><pre><code>def rename(
     name: str, # original function/class name
     renames: dict, # prefix substitution map from config
 ) -&gt; str:
-    &quot;&quot;&quot;Apply prefix substitutions to a name. Dunder prefixes wrap both sides.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def rename(
+    """Apply prefix substitutions to a name. Dunder prefixes wrap both sides."""</code></pre><details><summary>Source</summary><pre><code>def rename(
     name: str,         # original function/class name
     renames: dict,     # prefix substitution map from config
 ) -&gt; str:              # renamed identifier
-    &quot;Apply prefix substitutions to a name. Dunder prefixes wrap both sides.&quot;
+    "Apply prefix substitutions to a name. Dunder prefixes wrap both sides."
     for prefix, replacement in renames.items():
         if not name.startswith(prefix): continue
         stem = name[len(prefix):]
-        if replacement.startswith(&#x27;__&#x27;): return replacement + stem + &#x27;__&#x27;
+        if replacement.startswith('__'): return replacement + stem + '__'
         return replacement + stem
-    return name</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Config">Config</h3>
-          <pre>
-            <code class="python">class Config(
+    return name</code></pre></details></div></article><article id="types_Config"><h3>Config</h3><span>class</span><div><pre><code>class Config(
     nbs: str, # notebook source directory
     out: str, # package output directory
     docs: str, # documentation output directory
@@ -88,189 +172,89 @@ from pathlib import Path</code>
     init: str, # setup block added to package __init__
     skip_prefixes: tuple, # filename prefixes to ignore
     renames: dict, # name prefix substitutions
-    application: str | None, # entry point e.g. &quot;module:obj&quot; or &quot;module:obj:runner&quot;
+    application: str | None, # entry point e.g. "module:obj" or "module:obj:runner"
 ):
-    &quot;&quot;&quot;Project configuration from pyproject.toml [tool.marimo-dev].&quot;&quot;&quot;</code>
-          </pre>
-          <h4 style="--contrast: 0.7">Methods</h4>
-          <pre>
-            <code class="python">def app_parts(
+    """Project configuration from pyproject.toml [tool.marimo-dev]."""</code></pre><h4>Methods</h4><pre><code>def app_parts(
 ) -&gt; tuple[str, str, str | None] | None:
-    &quot;&quot;&quot;Parse application string into (module, object, optional runner).&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass(frozen=True)
+    """Parse application string into (module, object, optional runner)."""</code></pre><details><summary>Source</summary><pre><code>@dataclass(frozen=True)
 class Config:
-    &quot;Project configuration from pyproject.toml [tool.marimo-dev].&quot;
-    nbs: str              = &#x27;notebooks&#x27;   # notebook source directory
-    out: str              = &#x27;src&#x27;         # package output directory
-    docs: str             = &#x27;docs&#x27;        # documentation output directory
-    root: str             = &#x27;.&#x27;           # project root
-    init: str             = &#x27;_init.py&#x27;    # setup block added to package __init__ 
-    skip_prefixes: tuple  = (&#x27;XX_&#x27;, &#x27;test_&#x27;)  # filename prefixes to ignore
+    "Project configuration from pyproject.toml [tool.marimo-dev]."
+    nbs: str              = 'notebooks'   # notebook source directory
+    out: str              = 'src'         # package output directory
+    docs: str             = 'docs'        # documentation output directory
+    root: str             = '.'           # project root
+    init: str             = '_init.py'    # setup block added to package __init__ 
+    skip_prefixes: tuple  = ('XX_', 'test_')  # filename prefixes to ignore
     renames: dict         = field(default_factory=dict)  # name prefix substitutions
-    application: str|None = None          # entry point e.g. &quot;module:obj&quot; or &quot;module:obj:runner&quot;
+    application: str|None = None          # entry point e.g. "module:obj" or "module:obj:runner"
 
     @property
     def app_parts(
         self, # Config instance
     ) -&gt; tuple[str, str, str|None]|None:  # (module, object, runner) or None
-        &quot;Parse application string into (module, object, optional runner).&quot;
+        "Parse application string into (module, object, optional runner)."
         if not self.application: return None
-        parts = self.application.split(&#x27;:&#x27;)
+        parts = self.application.split(':')
         if len(parts) &lt; 2: return None
-        return (parts[0], parts[1], parts[2] if len(parts) &gt; 2 else None)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Param">Param</h3>
-          <pre>
-            <code class="python">class Param(
+        return (parts[0], parts[1], parts[2] if len(parts) &gt; 2 else None)</code></pre></details></div></article><article id="types_Param"><h3>Param</h3><span>class</span><div><pre><code>class Param(
     name: str, # parameter name
     anno: str, # type annotation
     default: str, # default value
     doc: str,
 ):
-    &quot;&quot;&quot;A function parameter with optional inline documentation.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A function parameter with optional inline documentation."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Param:
-    &quot;A function parameter with optional inline documentation.&quot;
+    "A function parameter with optional inline documentation."
     name: str               # parameter name
-    anno: str = &#x27;&#x27;          # type annotation
-    default: str = &#x27;&#x27;       # default value
-    doc: str = &#x27;&#x27;</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Return">Return</h3>
-          <pre>
-            <code class="python">class Return(
+    anno: str = ''          # type annotation
+    default: str = ''       # default value
+    doc: str = ''</code></pre></details></div></article><article id="types_Return"><h3>Return</h3><span>class</span><div><pre><code>class Return(
     anno: str, # return type
     doc: str,
 ):
-    &quot;&quot;&quot;A return annotation with optional inline documentation.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A return annotation with optional inline documentation."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Return:
-    &quot;A return annotation with optional inline documentation.&quot;
+    "A return annotation with optional inline documentation."
     anno: str               # return type
-    doc: str = &#x27;&#x27;</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Method">Method</h3>
-          <pre>
-            <code class="python">class Method(
+    doc: str = ''</code></pre></details></div></article><article id="types_Method"><h3>Method</h3><span>class</span><div><pre><code>class Method(
     name: str, # method name
     doc: str, # docstring
     params: list[Param],
     ret: Return | None,
 ):
-    &quot;&quot;&quot;A class method with parameters and return info.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A class method with parameters and return info."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Method:
-    &quot;A class method with parameters and return info.&quot;
+    "A class method with parameters and return info."
     name: str               # method name
-    doc: str = &#x27;&#x27;           # docstring
+    doc: str = ''           # docstring
     params: list[Param]  = field(default_factory=list)
-    ret: Return|None     = None</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Import">Import</h3>
-          <pre>
-            <code class="python">class Import(
+    ret: Return|None     = None</code></pre></details></div></article><article id="types_Import"><h3>Import</h3><span>class</span><div><pre><code>class Import(
     src: str,
 ):
-    &quot;&quot;&quot;An import statement from a setup cell.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """An import statement from a setup cell."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Import:
-    &quot;An import statement from a setup cell.&quot;
-    src: str</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Const">Const</h3>
-          <pre>
-            <code class="python">class Const(
+    "An import statement from a setup cell."
+    src: str</code></pre></details></div></article><article id="types_Const"><h3>Const</h3><span>class</span><div><pre><code>class Const(
     name: str, # variable name
     src: str,
 ):
-    &quot;&quot;&quot;A constant assignment from a setup cell.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A constant assignment from a setup cell."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Const:
-    &quot;A constant assignment from a setup cell.&quot;
+    "A constant assignment from a setup cell."
     name: str               # variable name
-    src: str</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Setup">Setup</h3>
-          <pre>
-            <code class="python">class Setup(
+    src: str</code></pre></details></div></article><article id="types_Setup"><h3>Setup</h3><span>class</span><div><pre><code>class Setup(
     src: str,
 ):
-    &quot;&quot;&quot;Arbitrary setup code that is not an import or constant.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """Arbitrary setup code that is not an import or constant."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Setup:
-    &quot;Arbitrary setup code that is not an import or constant.&quot;
-    src: str</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_ExportKind">ExportKind</h3>
-          <pre>
-            <code class="python">class ExportKind(
+    "Arbitrary setup code that is not an import or constant."
+    src: str</code></pre></details></div></article><article id="types_ExportKind"><h3>ExportKind</h3><span>class</span><div><pre><code>class ExportKind(
 ):
-    &quot;&quot;&quot;Classification of an exported definition.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">class ExportKind(Enum):
-    &quot;Classification of an exported definition.&quot;
-    FUNC  = &#x27;func&#x27;
-    ASYNC = &#x27;async&#x27;
-    CLASS = &#x27;class&#x27;</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Export">Export</h3>
-          <pre>
-            <code class="python">class Export(
+    """Classification of an exported definition."""</code></pre><details><summary>Source</summary><pre><code>class ExportKind(Enum):
+    "Classification of an exported definition."
+    FUNC  = 'func'
+    ASYNC = 'async'
+    CLASS = 'class'</code></pre></details></div></article><article id="types_Export"><h3>Export</h3><span>class</span><div><pre><code>class Export(
     name: str, # original name in notebook
     final_name: str, # name after renames (set by parser)
     public: bool, # part of public API (set by parser)
@@ -283,89 +267,52 @@ class Setup:
     ret: Return | None,
     lineno: int,
 ):
-    &quot;&quot;&quot;A decorated function or class marked for export.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A decorated function or class marked for export."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Export:
-    &quot;A decorated function or class marked for export.&quot;
+    "A decorated function or class marked for export."
     name: str                            # original name in notebook
-    final_name: str = &#x27;&#x27;                 # name after renames (set by parser)
+    final_name: str = ''                 # name after renames (set by parser)
     public: bool = True                  # part of public API (set by parser)
     kind: ExportKind = ExportKind.FUNC   # func | async | class
-    src: str = &#x27;&#x27;                        # source WITH decorators (original)
-    clean_src: str = &#x27;&#x27;                  # source WITHOUT marimo decorators
-    doc: str = &#x27;&#x27;                        # docstring
+    src: str = ''                        # source WITH decorators (original)
+    clean_src: str = ''                  # source WITHOUT marimo decorators
+    doc: str = ''                        # docstring
     params: list[Param]  = field(default_factory=list)
     methods: list[Method]= field(default_factory=list)
     ret: Return|None     = None
-    lineno: int          = 0</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_ParsedFile">ParsedFile</h3>
-          <pre>
-            <code class="python">class ParsedFile(
+    lineno: int          = 0</code></pre></details></div></article><article id="types_ParsedFile"><h3>ParsedFile</h3><span>class</span><div><pre><code>class ParsedFile(
     imports: list[Import],
     consts: list[Const],
     setup: list[Setup],
     exports: list[Export],
 ):
-    &quot;&quot;&quot;A parsed notebook file mostly ergonomic class for handeling returns more robustly&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """A parsed notebook file mostly ergonomic class for handeling returns more robustly"""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class ParsedFile:
-    &quot;A parsed notebook file mostly ergonomic class for handeling returns more robustly&quot;
+    "A parsed notebook file mostly ergonomic class for handeling returns more robustly"
     imports: list[Import]
     consts:  list[Const]
     setup:   list[Setup]
-    exports: list[Export]</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Module">Module</h3>
-          <pre>
-            <code class="python">class Module(
-    name: str, # e.g. &#x27;core&#x27; (prefix stripped)
-    nb_stem: str, # e.g. &#x27;a_core&#x27; (original filename stem)
+    exports: list[Export]</code></pre></details></div></article><article id="types_Module"><h3>Module</h3><span>class</span><div><pre><code>class Module(
+    name: str, # e.g. 'core' (prefix stripped, renames applied)
+    nb_stem: str, # e.g. 'a_core' (original filename stem)
     imports: list[Import],
     consts: list[Const],
     setup: list[Setup],
     exports: list[Export],
 ):
-    &quot;&quot;&quot;A parsed notebook file containing imports, setup, and exports.&quot;&quot;&quot;</code>
-          </pre>
-          <h4 style="--contrast: 0.7">Methods</h4>
-          <pre>
-            <code class="python">def has_exports(
+    """A parsed notebook file containing imports, setup, and exports."""</code></pre><h4>Methods</h4><pre><code>def has_exports(
 ) -&gt; bool:
-    &quot;&quot;&quot;True if module contains any exported definitions.&quot;&quot;&quot;</code>
-          </pre>
-          <pre>
-            <code class="python">def public_exports(
+    """True if module contains any exported definitions."""</code></pre><pre><code>def internal(
+) -&gt; bool:
+    """True for a private module (name starts with `_`): built, but not re-exported or documented."""</code></pre><pre><code>def public_exports(
 ) -&gt; list[Export]:
-    &quot;&quot;&quot;Exports that are part of the public API.&quot;&quot;&quot;</code>
-          </pre>
-          <pre>
-            <code class="python">def documented_exports(
+    """Exports that are part of the public API. Always empty for an internal module."""</code></pre><pre><code>def documented_exports(
 ) -&gt; list[Export]:
-    &quot;&quot;&quot;Exports that should appear in docs.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """Exports that should appear in docs."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Module:
-    &quot;A parsed notebook file containing imports, setup, and exports.&quot;
-    name: str              # e.g. &#x27;core&#x27; (prefix stripped)
-    nb_stem: str = &#x27;&#x27;      # e.g. &#x27;a_core&#x27; (original filename stem)
+    "A parsed notebook file containing imports, setup, and exports."
+    name: str              # e.g. 'core' (prefix stripped, renames applied)
+    nb_stem: str = ''      # e.g. 'a_core' (original filename stem)
     imports: list[Import]  = field(default_factory=list)
     consts: list[Const]    = field(default_factory=list)
     setup: list[Setup]     = field(default_factory=list)
@@ -373,29 +320,27 @@ class Module:
 
     @property
     def has_exports(self) -&gt; bool:
-        &quot;True if module contains any exported definitions.&quot;
+        "True if module contains any exported definitions."
         return len(self.exports) &gt; 0
+
+    @property
+    def internal(self) -&gt; bool:
+        "True for a private module (name starts with `_`): built, but not re-exported or documented."
+        return self.name.startswith('_')
 
     @property
     def public_exports(
         self, # Module instance
     ) -&gt; list[Export]:  # exports visible in __init__.py
-        &quot;Exports that are part of the public API.&quot;
-        return [e for e in self.exports if e.public]
+        "Exports that are part of the public API. Always empty for an internal module."
+        return [] if self.internal else [e for e in self.exports if e.public]
 
     @property
     def documented_exports(
         self, # Module instance
     ) -&gt; list[Export]:  # exports included in documentation
-        &quot;Exports that should appear in docs.&quot;
-        return [e for e in self.exports if e.public]</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Meta">Meta</h3>
-          <pre>
-            <code class="python">class Meta(
+        "Exports that should appear in docs."
+        return self.public_exports</code></pre></details></div></article><article id="types_Meta"><h3>Meta</h3><span>class</span><div><pre><code>class Meta(
     name: str,
     version: str,
     desc: str,
@@ -403,72 +348,45 @@ class Module:
     author: str,
     urls: dict,
 ):
-    &quot;&quot;&quot;Project metadata from pyproject.toml [project].&quot;&quot;&quot;</code>
-          </pre>
-          <h4 style="--contrast: 0.7">Methods</h4>
-          <pre>
-            <code class="python">def repo_url(
+    """Project metadata from pyproject.toml [project]."""</code></pre><h4>Methods</h4><pre><code>def repo_url(
 ) -&gt; str:
-    &quot;&quot;&quot;Repository URL from project.urls.&quot;&quot;&quot;</code>
-          </pre>
-          <pre>
-            <code class="python">def pkg_name(
+    """Repository URL from project.urls."""</code></pre><pre><code>def pkg_name(
 ) -&gt; str:
-    &quot;&quot;&quot;Python package name (hyphens replaced with underscores).&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """Python package name (hyphens replaced with underscores)."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Meta:
-    &quot;Project metadata from pyproject.toml [project].&quot;
-    name: str = &#x27;&#x27;
-    version: str = &#x27;0.0.0&#x27;
-    desc: str = &#x27;&#x27;
-    license: str = &#x27;&#x27;
-    author: str = &#x27;&#x27;
+    "Project metadata from pyproject.toml [project]."
+    name: str = ''
+    version: str = '0.0.0'
+    desc: str = ''
+    license: str = ''
+    author: str = ''
     urls: dict = field(default_factory=dict)
 
     @property
     def repo_url(self) -&gt; str:
-        &quot;Repository URL from project.urls.&quot;
-        return self.urls.get(&#x27;Repository&#x27;, &#x27;&#x27;)
+        "Repository URL from project.urls."
+        return self.urls.get('Repository', '')
 
     @property
     def pkg_name(self) -&gt; str:
-        &quot;Python package name (hyphens replaced with underscores).&quot;
-        return self.name.replace(&#x27;-&#x27;, &#x27;_&#x27;)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="types_Project">Project</h3>
-          <pre>
-            <code class="python">class Project(
+        "Python package name (hyphens replaced with underscores)."
+        return self.name.replace('-', '_')</code></pre></details></div></article><article id="types_Project"><h3>Project</h3><span>class</span><div><pre><code>class Project(
     meta: Meta,
     config: Config,
     init_extras: ParsedFile,
     modules: list[Module],
 ):
-    &quot;&quot;&quot;A complete parsed marimo-dev project.&quot;&quot;&quot;</code>
-          </pre>
-          <h4 style="--contrast: 0.7">Methods</h4>
-          <pre>
-            <code class="python">def mod_names(
+    """A complete parsed marimo-dev project."""</code></pre><h4>Methods</h4><pre><code>def mod_names(
 ) -&gt; list[str]:
-    &quot;&quot;&quot;All module names in build order.&quot;&quot;&quot;</code>
-          </pre>
-          <pre>
-            <code class="python">def nonempty_modules(
+    """All module names in build order."""</code></pre><pre><code>def mod_map(
+) -&gt; dict[str, str]:
+    """Map each notebook file stem to the module it builds to."""</code></pre><pre><code>def documented_modules(
 ) -&gt; list[Module]:
-    &quot;&quot;&quot;Modules that contain at least one export.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">@dataclass
+    """Modules with at least one documented export (internal modules never qualify)."""</code></pre><pre><code>def nonempty_modules(
+) -&gt; list[Module]:
+    """Modules that contain at least one export."""</code></pre><details><summary>Source</summary><pre><code>@dataclass
 class Project:
-    &quot;A complete parsed marimo-dev project.&quot;
+    "A complete parsed marimo-dev project."
     meta: Meta
     config: Config
     init_extras: ParsedFile = field(default_factory=lambda: ParsedFile([], [], [], [])) 
@@ -478,90 +396,68 @@ class Project:
     def mod_names(
         self, # Project instance
     ) -&gt; list[str]:  # list of module names
-        &quot;All module names in build order.&quot;
+        "All module names in build order."
         return [m.name for m in self.modules]
+
+    @property
+    def mod_map(
+        self, # Project instance
+    ) -&gt; dict[str, str]:  # notebook stem → module name, e.g. {'a_types': 'types'}
+        "Map each notebook file stem to the module it builds to."
+        return {m.nb_stem: m.name for m in self.modules}
+
+    @property
+    def documented_modules(
+        self, # Project instance
+    ) -&gt; list[Module]:  # modules that appear in the docs
+        "Modules with at least one documented export (internal modules never qualify)."
+        return [m for m in self.modules if m.documented_exports]
 
     @property
     def nonempty_modules(
         self, # Project instance
     ) -&gt; list[Module]:  # modules that have exports
-        &quot;Modules that contain at least one export.&quot;
-        return [m for m in self.modules if m.has_exports]</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;parse&#x27;" class="stack">
-        <h2 id="parse">parse</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">from pathlib import Path
+        "Modules that contain at least one export."
+        return [m for m in self.modules if m.has_exports]</code></pre></details></div></article></section><section id="parse"><h2>parse</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from pathlib import Path
 import ast, re, tomllib
-from a_types import Config, Meta, Project, Module, Import, Const, Setup, Export, ParsedFile, Param, Method, Return, ExportKind, EXPORT_DECORATORS, rename</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="parse_read_config">read_config</h3>
-          <pre>
-            <code class="python">def read_config(
-    root: str = &#x27;.&#x27;, # project root containing pyproject.toml
+from a_types import Config, Meta, Project, Module, Import, Const, Setup, Export, ParsedFile, Param, Method, Return, ExportKind, EXPORT_DECORATORS, rename</code></pre></div></details><article id="parse_read_config"><h3>read_config</h3><span>func</span><div><pre><code>def read_config(
+    root: str = '.', # project root containing pyproject.toml
 ) -&gt; Config:
-    &quot;&quot;&quot;Read config once from pyproject.toml [tool.marimo-dev].&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def read_config(
-    root: str = &#x27;.&#x27;, # project root containing pyproject.toml
+    """Read config once from pyproject.toml [tool.marimo-dev]."""</code></pre><details><summary>Source</summary><pre><code>def read_config(
+    root: str = '.', # project root containing pyproject.toml
 ) -&gt; Config:         # parsed configuration
-    &quot;Read config once from pyproject.toml [tool.marimo-dev].&quot;
+    "Read config once from pyproject.toml [tool.marimo-dev]."
     try:
-        with open(Path(root) / &#x27;pyproject.toml&#x27;, &#x27;rb&#x27;) as f:
-            cfg = tomllib.load(f).get(&#x27;tool&#x27;, {}).get(&#x27;marimo-dev&#x27;, {})
-        if &#x27;skip_prefixes&#x27; in cfg: cfg[&#x27;skip_prefixes&#x27;] = tuple(cfg[&#x27;skip_prefixes&#x27;])
+        with open(Path(root) / 'pyproject.toml', 'rb') as f:
+            cfg = tomllib.load(f).get('tool', {}).get('marimo-dev', {})
+        if 'skip_prefixes' in cfg: cfg['skip_prefixes'] = tuple(cfg['skip_prefixes'])
         return Config(**{k: v for k, v in cfg.items() if k in Config.__dataclass_fields__})
     except FileNotFoundError:
-        return Config()</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="parse_read_project">read_project</h3>
-          <pre>
-            <code class="python">def read_project(
-    root: str = &#x27;.&#x27;, # project root containing pyproject.toml and notebooks
+        return Config()</code></pre></details></div></article><article id="parse_read_project"><h3>read_project</h3><span>func</span><div><pre><code>def read_project(
+    root: str = '.', # project root containing pyproject.toml and notebooks
 ) -&gt; Project:
-    &quot;&quot;&quot;Read an entire marimo-dev project into a Project.
+    """Read an entire marimo-dev project into a Project.
 
-Single entry point. Call once, get everything.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def read_project(
-    root: str = &#x27;.&#x27;, # project root containing pyproject.toml and notebooks
+Single entry point. Call once, get everything."""</code></pre><details><summary>Source</summary><pre><code>def read_project(
+    root: str = '.', # project root containing pyproject.toml and notebooks
 ) -&gt; Project:        # complete parsed project
-    &quot;&quot;&quot;Read an entire marimo-dev project into a Project.
+    """Read an entire marimo-dev project into a Project.
 
     Single entry point. Call once, get everything.
-    &quot;&quot;&quot;
+    """
 
     cfg  = read_config(root)
     meta = internal_read_meta(root)
     nbs  = Path(root) / cfg.nbs
 
     init_extras, modules = ParsedFile([], [], [], []), []
-    for f in sorted(nbs.glob(&#x27;*.py&#x27;)):
+    for f in sorted(nbs.glob('*.py')):
         if f.name == cfg.init:
-            init_extras = _parse_file(f, cfg)
+            init_extras = internal_parse_file(f, cfg)
             continue
-        name = _module_name(f, cfg)
+        name = internal_module_name(f, cfg)
         if name is None: continue
-        parsed = _parse_file(f, cfg)
+        parsed = internal_parse_file(f, cfg)
         modules.append(Module(
             name    = name,
             nb_stem = f.stem,
@@ -571,985 +467,444 @@ Single entry point. Call once, get everything.&quot;&quot;&quot;</code>
             exports = parsed.exports,
         ))
 
-    return Project(meta=meta, config=cfg, init_extras=init_extras, modules=modules)</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;build_pkg&#x27;" class="stack">
-        <h2 id="build_pkg">build_pkg</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">from pathlib import Path
+    return Project(meta=meta, config=cfg, init_extras=init_extras, modules=modules)</code></pre></details></div></article></section><section id="build_pkg"><h2>build_pkg</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from pathlib import Path
 import re, shutil, sys
-from a_types import Project, Module</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="build_pkg_build">build</h3>
-          <pre>
-            <code class="python">def build(
+from a_types import Project, Module</code></pre></div></details><article id="build_pkg_build"><h3>build</h3><span>func</span><div><pre><code>def build(
     proj: Project, # complete parsed project
 ) -&gt; str:
-    &quot;&quot;&quot;Build a Python package from a parsed Project.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def build(
+    """Build a Python package from a parsed Project."""</code></pre><details><summary>Source</summary><pre><code>def build(
     proj: Project, # complete parsed project
 ) -&gt; str:          # path to built package directory
-    &quot;Build a Python package from a parsed Project.&quot;
+    "Build a Python package from a parsed Project."
     cfg, meta = proj.config, proj.meta
     pkg = Path(cfg.root) / cfg.out / meta.pkg_name
     if pkg.exists(): shutil.rmtree(pkg)
     pkg.mkdir(parents=True, exist_ok=True)
 
-    mod_names = proj.mod_names
+    mod_map = proj.mod_map
     for mod in proj.modules:
-        if mod.name != &#x27;index&#x27; and mod.has_exports:
-            internal_write_module(pkg / f&#x27;{mod.name}.py&#x27;, mod, mod_names)
+        if mod.name != 'index' and mod.has_exports:
+            internal_write_module(pkg / f'{mod.name}.py', mod, mod_map)
 
-    internal_write_init(pkg / &#x27;__init__.py&#x27;, proj)
+    internal_write_init(pkg / '__init__.py', proj)
     if cfg.app_parts:
-        internal_write_main(pkg / &#x27;__main__.py&#x27;, cfg.app_parts)
+        internal_write_main(pkg / '__main__.py', cfg.app_parts)
 
-    return str(pkg)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_pkg_bundle">bundle</h3>
-          <pre>
-            <code class="python">def bundle(
+    return str(pkg)</code></pre></details></div></article><article id="build_pkg_bundle"><h3>bundle</h3><span>func</span><div><pre><code>def bundle(
     proj: Project, # complete parsed project
     name: str | None = None, # output filename (None for default)
 ) -&gt; str:
-    &quot;&quot;&quot;Bundle all modules into a single Python file with PEP 723 deps.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def bundle(
+    """Bundle all modules into a single Python file with PEP 723 deps."""</code></pre><details><summary>Source</summary><pre><code>def bundle(
     proj: Project,           # complete parsed project
     name: str | None = None, # output filename (None for default)
 ) -&gt; str:                    # path to bundled file
-    &quot;Bundle all modules into a single Python file with PEP 723 deps.&quot;
+    "Bundle all modules into a single Python file with PEP 723 deps."
     cfg, meta = proj.config, proj.meta
-    mod_names = set(proj.mod_names)
+    nb_stems = set(proj.mod_map)
 
-    # Collect external imports, deduplicate
+    # Collect external imports, deduplicate; cross-notebook imports are dropped
     seen_imports: set[str] = set()
     external_imports: list[str] = []
     dep_modules: set[str] = set()
 
     for mod in proj.modules:
         for imp in mod.imports:
-            is_local = False
-            if imp.src.startswith(&#x27;from &#x27;):
-                parts = imp.src.split()
-                if len(parts) &gt;= 2:
-                    root_mod = re.sub(r&#x27;^[a-z]_&#x27;, &#x27;&#x27;, parts[1]).split(&#x27;.&#x27;)[0]
-                    if root_mod in mod_names: is_local = True
-                    elif parts[1].split(&#x27;.&#x27;)[0] not in sys.stdlib_module_names:
-                        dep_modules.add(parts[1].split(&#x27;.&#x27;)[0])
-            elif imp.src.startswith(&#x27;import &#x27;):
-                parts = imp.src.split()
-                if len(parts) &gt;= 2:
-                    root_mod = parts[1].split(&#x27;.&#x27;)[0]
-                    if root_mod not in sys.stdlib_module_names:
-                        dep_modules.add(root_mod)
-
-            if not is_local and imp.src not in seen_imports:
+            roots = internal_import_roots(imp.src)
+            if any(r in nb_stems for r in roots): continue
+            dep_modules.update(r for r in roots if r not in sys.stdlib_module_names)
+            if imp.src not in seen_imports:
                 seen_imports.add(imp.src)
                 external_imports.append(imp.src)
 
     # PEP 723 header
-    deps_str = &#x27;, &#x27;.join(f&#x27;&quot;{d}&quot;&#x27; for d in sorted(dep_modules))
-    header = f&#x27;# /// script\n# dependencies = [{deps_str}]\n# ///&#x27;
+    deps_str = ', '.join(f'"{d}"' for d in sorted(dep_modules))
+    header = f'# /// script\n# dependencies = [{deps_str}]\n# ///'
 
-    imports = &#x27;\n&#x27;.join(external_imports)
-    consts  = &#x27;\n&#x27;.join(c.src for m in proj.modules for c in m.consts)
-    setup   = &#x27;\n&#x27;.join(s.src for m in proj.modules for s in m.setup)
+    imports = '\n'.join(external_imports)
 
-    # Apply renames to exports and fix cross-references
-    exports = &#x27;\n\n&#x27;.join(
-        internal_apply_renames(e.clean_src, e.name, e.final_name)
-        for m in proj.modules for e in m.exports
+    # Modules in build order, each as consts → setup → exports, so a module's
+    # setup code can use anything defined by the modules before it.
+    body = '\n\n'.join(
+        part
+        for m in proj.modules
+        for part in (
+            '\n'.join(c.src for c in m.consts),
+            '\n'.join(s.src for s in m.setup),
+            '\n\n'.join(internal_apply_renames(e.clean_src, e.name, e.final_name) for e in m.exports),
+        )
+        if part.strip()
     )
+
+    # Fix cross-references to renamed symbols
     rename_map = {
         e.name: e.final_name
         for m in proj.modules for e in m.exports
         if e.final_name != e.name
     }
     for old, new in rename_map.items():
-        exports = re.sub(rf&#x27;\b{re.escape(old)}\b&#x27;, new, exports)
+        body = re.sub(rf'\b{re.escape(old)}\b', new, body)
 
-    sections = [header, imports, consts, setup, exports]
+    sections = [header, imports, body]
 
     if cfg.app_parts:
         sections.append(internal_entry_point_src(cfg.app_parts))
 
-    content = &#x27;\n\n&#x27;.join(p for p in sections if p.strip())
+    content = '\n\n'.join(p for p in sections if p.strip())
 
     if name:
         out = Path(cfg.root) / name
     else:
-        out = Path(cfg.root) / cfg.out / meta.pkg_name / &#x27;__init__.py&#x27;
+        out = Path(cfg.root) / cfg.out / meta.pkg_name / '__init__.py'
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content)
-    return str(out)</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;build_docs&#x27;" class="stack">
-        <h2 id="build_docs">build_docs</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">from pathlib import Path
-from a_types import Project</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="build_docs_render_llms">render_llms</h3>
-          <pre>
-            <code class="python">def render_llms(
+    return str(out)</code></pre></details></div></article></section><section id="build_docs"><h2>build_docs</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from pathlib import Path
+from a_types import Project</code></pre></div></details><article id="build_docs_render_llms"><h3>render_llms</h3><span>func</span><div><pre><code>def render_llms(
     proj: Project, # complete parsed project
-    base_url: str = &#x27;&#x27;, # base URL for links
+    base_url: str = '', # base URL for links
 ) -&gt; str:
-    &quot;&quot;&quot;Render llms.txt — module index with export names.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def render_llms(
+    """Render llms.txt — module index with export names."""</code></pre><details><summary>Source</summary><pre><code>def render_llms(
     proj: Project,          # complete parsed project
-    base_url: str = &#x27;&#x27;,     # base URL for links
+    base_url: str = '',     # base URL for links
 ) -&gt; str:                   # llms.txt content
-    &quot;Render llms.txt — module index with export names.&quot;
-    lines = [f&quot;# {proj.meta.name}\n&quot;, f&quot;&gt; {proj.meta.desc}\n&quot;]
-    for mod in proj.nonempty_modules:
-        names = &#x27;, &#x27;.join(e.final_name for e in mod.documented_exports)
+    "Render llms.txt — module index with export names."
+    lines = [f"# {proj.meta.name}\n", f"&gt; {proj.meta.desc}\n"]
+    for mod in proj.documented_modules:
+        names = ', '.join(e.final_name for e in mod.documented_exports)
         if names:
-            lines.append(f&quot;- [{mod.name}](/{mod.name}): {names}&quot;)
-    lines.append(f&quot;\n- [llms-full.txt](/llms-full.txt): Complete source code&quot;)
-    return &#x27;\n&#x27;.join(lines) + &#x27;\n&#x27;</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_render_llms_full">render_llms_full</h3>
-          <pre>
-            <code class="python">def render_llms_full(
+            lines.append(f"- [{mod.name}](/{mod.name}): {names}")
+    lines.append(f"\n- [llms-full.txt](/llms-full.txt): Complete source code")
+    return '\n'.join(lines) + '\n'</code></pre></details></div></article><article id="build_docs_render_llms_full"><h3>render_llms_full</h3><span>func</span><div><pre><code>def render_llms_full(
     proj: Project, # complete parsed project
 ) -&gt; str:
-    &quot;&quot;&quot;Render llms-full.txt — complete cleaned source.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def render_llms_full(
+    """Render llms-full.txt — complete cleaned source."""</code></pre><details><summary>Source</summary><pre><code>def render_llms_full(
     proj: Project, # complete parsed project
 ) -&gt; str:          # llms-full.txt content
-    &quot;Render llms-full.txt — complete cleaned source.&quot;
-    parts = [f&quot;# {proj.meta.name}\n\n&gt; {proj.meta.desc}\n&quot;]
-    for mod in proj.nonempty_modules:
+    "Render llms-full.txt — complete cleaned source."
+    parts = [f"# {proj.meta.name}\n\n&gt; {proj.meta.desc}\n"]
+    for mod in proj.documented_modules:
         documented = mod.documented_exports
         if not documented: continue
-        parts.append(f&quot;## {mod.name}\n&quot;)
+        parts.append(f"## {mod.name}\n")
         for exp in documented:
             parts.append(exp.clean_src)
-    return &#x27;\n\n&#x27;.join(parts) + &#x27;\n&#x27;</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_build_docs">build_docs</h3>
-          <pre>
-            <code class="python">def build_docs(
+    return '\n\n'.join(parts) + '\n'</code></pre></details></div></article><article id="build_docs_build_docs"><h3>build_docs</h3><span>func</span><div><pre><code>def build_docs(
     proj: Project, # complete parsed project
 ) -&gt; str:
-    &quot;&quot;&quot;Write all documentation files.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def build_docs(
+    """Write all documentation files."""</code></pre><details><summary>Source</summary><pre><code>def build_docs(
     proj: Project, # complete parsed project
 ) -&gt; str:          # status message
-    &quot;Write all documentation files.&quot;
+    "Write all documentation files."
     docs = Path(proj.config.root) / proj.config.docs
     docs.mkdir(parents=True, exist_ok=True)
  
-    (docs / &#x27;llms.txt&#x27;).write_text(render_llms(proj))
-    (docs / &#x27;llms-full.txt&#x27;).write_text(render_llms_full(proj))
+    (docs / 'llms.txt').write_text(render_llms(proj))
+    (docs / 'llms-full.txt').write_text(render_llms_full(proj))
  
-    return f&quot;Wrote docs to {docs}&quot;</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;publish&#x27;" class="stack">
-        <h2 id="publish">publish</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">from pathlib import Path
-import configparser, shutil, subprocess
+    return f"Wrote docs to {docs}"</code></pre></details></div></article></section><section id="publish"><h2>publish</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from pathlib import Path
+import configparser, os, shutil, subprocess
 from a_types import Project
-from c_build_pkg import build</code>
-            </pre>
-          </div>
-          <div>
-            <small style="--contrast: 0.6">CONSTANTS</small>
-            <pre>
-              <code class="python">PYPI_URLS = {&#x27;testpypi&#x27;: &#x27;https://test.pypi.org/legacy/&#x27;, &#x27;pypi&#x27;: &#x27;https://upload.pypi.org/legacy/&#x27;}
-TOKEN_URLS = {&#x27;testpypi&#x27;: &#x27;https://test.pypi.org/manage/account/&#x27;, &#x27;pypi&#x27;: &#x27;https://pypi.org/manage/account/&#x27;}</code>
-            </pre>
-          </div>
-          <div>
-            <small style="--contrast: 0.6">SETUP</small>
-            <pre>
-              <code class="python">&quot;&quot;&quot;
+from c_build_pkg import build</code></pre><h4>Constants</h4><pre><code>PYPI_URLS = {'testpypi': 'https://test.pypi.org/legacy/', 'pypi': 'https://upload.pypi.org/legacy/'}
+ENV_KEYS = ('UV_PUBLISH_TOKEN', 'UV_PUBLISH_PASSWORD')
+TOKEN_URLS = {'testpypi': 'https://test.pypi.org/manage/account/', 'pypi': 'https://pypi.org/manage/account/'}</code></pre><h4>Setup</h4><pre><code>"""
     marimo-dev publish.
 
     Build distribution and upload to PyPI.
-    Reads credentials from ~/.pypirc, calls uv build + uv publish.
+    Calls uv build + uv publish. Credentials are uv's business: UV_PUBLISH_TOKEN,
+    a prompt, or trusted publishing in CI. ~/.pypirc is used only if it exists.
 
     Public API:
         publish(project, test) -&gt; None
-    &quot;&quot;&quot;</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="publish_publish">publish</h3>
-          <pre>
-            <code class="python">def publish(
+    """</code></pre></div></details><article id="publish_publish"><h3>publish</h3><span>func</span><div><pre><code>def publish(
     proj: Project, # complete parsed project
     test: bool = True, # True for TestPyPI, False for PyPI
 ):
-    &quot;&quot;&quot;Build package and publish to PyPI.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def publish(
+    """Build package and publish to PyPI. Credentials are left to `uv publish`."""</code></pre><details><summary>Source</summary><pre><code>def publish(
     proj: Project,  # complete parsed project
     test: bool = True, # True for TestPyPI, False for PyPI
 ):
-    &quot;Build package and publish to PyPI.&quot;
-    section = &#x27;testpypi&#x27; if test else &#x27;pypi&#x27;
-    target  = &#x27;TestPyPI&#x27; if test else &#x27;PyPI&#x27;
+    "Build package and publish to PyPI. Credentials are left to `uv publish`."
+    section = 'testpypi' if test else 'pypi'
+    target  = 'TestPyPI' if test else 'PyPI'
 
-    creds = internal_read_pypirc(section)
-    if not creds: return
-    username, password = creds
-
-    preview = password[:9] + &#x27;...&#x27; if password.startswith(&#x27;pypi-&#x27;) else &#x27;****&#x27;
-    print(f&quot;Authenticated as {username} ({preview})&quot;)
-
-    print(&quot;Building package from notebooks...&quot;)
+    print("Building package from notebooks...")
     build(proj)
 
-    shutil.rmtree(&#x27;dist&#x27;, ignore_errors=True)
-    print(&quot;Building distribution...&quot;)
-    subprocess.run([&#x27;uv&#x27;, &#x27;build&#x27;], check=True)
+    shutil.rmtree('dist', ignore_errors=True)
+    print("Building distribution...")
+    subprocess.run(['uv', 'build'], check=True)
 
-    print(f&quot;Publishing to {target}...&quot;)
-    try:
-        subprocess.run([
-            &#x27;uv&#x27;, &#x27;publish&#x27;,
-            &#x27;--publish-url&#x27;, PYPI_URLS[section],
-            &#x27;--username&#x27;, username,
-            &#x27;--password&#x27;, password,
-        ], capture_output=True, text=True, check=True)
-        print(f&quot;Published to {target}!&quot;)
-    except subprocess.CalledProcessError as e:
-        if &#x27;403&#x27; in (e.stderr or &#x27;&#x27;):
-            print(f&quot;Auth failed. Token may be expired. Regenerate at {TOKEN_URLS[section]}&quot;)
-        else:
-            print(f&quot;Publish failed: {e.stderr}&quot;)</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;cli&#x27;" class="stack">
-        <h2 id="cli">cli</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">import sys, shutil
+    env = dict(os.environ)
+    if any(k in env for k in ENV_KEYS): print("Using credentials from the environment.")
+    elif (rc := internal_pypirc_env(section)): env.update(rc); print("Using credentials from ~/.pypirc.")
+    else: print(f"No stored credentials: uv will ask. Username is __token__, password is an API token from {TOKEN_URLS[section]}")
+
+    print(f"Publishing to {target}...")
+    done = subprocess.run(['uv', 'publish', '--publish-url', PYPI_URLS[section]], env=env)
+    print(f"Published to {target}!" if done.returncode == 0 else f"Publish failed. If it was a 403, make a new token at {TOKEN_URLS[section]}")</code></pre></details></div></article></section><section id="cli"><h2>cli</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>import sys, shutil
 from pathlib import Path
 from b_parse import read_project
 from c_build_pkg import build, bundle
 from d_build_docs import build_docs
 from e_publish import publish
-from g_build_docs_html import build_docs_html</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="cli_tidy">tidy</h3>
-          <pre>
-            <code class="python">def tidy(
+from g_build_docs_html import build_docs_html</code></pre></div></details><article id="cli_tidy"><h3>tidy</h3><span>func</span><div><pre><code>def tidy(
 ):
-    &quot;&quot;&quot;Remove cache and temporary files.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def tidy():
-    &quot;Remove cache and temporary files.&quot;
-    for pattern in (&#x27;__pycache__&#x27;, &#x27;__marimo__&#x27;, &#x27;.pytest_cache&#x27;):
-        for p in Path(&#x27;.&#x27;).rglob(pattern): shutil.rmtree(p, ignore_errors=True)
-    for p in Path(&#x27;.&#x27;).rglob(&#x27;*.pyc&#x27;): p.unlink(missing_ok=True)
-    print(&quot;Cleaned cache files&quot;)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="cli_nuke">nuke</h3>
-          <pre>
-            <code class="python">def nuke(
+    """Remove cache and temporary files."""</code></pre><details><summary>Source</summary><pre><code>def tidy():
+    "Remove cache and temporary files."
+    for pattern in ('__pycache__', '__marimo__', '.pytest_cache'):
+        for p in Path('.').rglob(pattern): shutil.rmtree(p, ignore_errors=True)
+    for p in Path('.').rglob('*.pyc'): p.unlink(missing_ok=True)
+    print("Cleaned cache files")</code></pre></details></div></article><article id="cli_nuke"><h3>nuke</h3><span>func</span><div><pre><code>def nuke(
 ):
-    &quot;&quot;&quot;Remove all build artifacts and cache files.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def nuke():
-    &quot;Remove all build artifacts and cache files.&quot;
+    """Remove all build artifacts and cache files."""</code></pre><details><summary>Source</summary><pre><code>def nuke():
+    "Remove all build artifacts and cache files."
     tidy()
-    for d in (&#x27;dist&#x27;, &#x27;docs&#x27;, &#x27;src&#x27;, &#x27;temp&#x27;):
+    for d in ('dist', 'docs', 'src', 'temp'):
         shutil.rmtree(d, ignore_errors=True)
-    print(&quot;Nuked build artifacts&quot;)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="cli_main">main</h3>
-          <pre>
-            <code class="python">def main(
+    print("Nuked build artifacts")</code></pre></details></div></article><article id="cli_main"><h3>main</h3><span>func</span><div><pre><code>def main(
 ):
-    &quot;&quot;&quot;Entry point for the md command.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def main():
-    &quot;Entry point for the md command.&quot;
+    """Entry point for the md command."""</code></pre><details><summary>Source</summary><pre><code>def main():
+    "Entry point for the md command."
     if len(sys.argv) &lt; 2:
-        print(&quot;Usage: md [build|docs|bundle|publish|tidy|nuke]&quot;)
+        print("Usage: md [build|docs|bundle|publish|tidy|nuke]")
         sys.exit(1)
 
     cmd = sys.argv[1]
 
-    if cmd == &#x27;tidy&#x27;:  tidy(); return
-    if cmd == &#x27;nuke&#x27;:  nuke(); return
+    if cmd == 'tidy':  tidy(); return
+    if cmd == 'nuke':  nuke(); return
 
     # Everything else needs the project
     proj = read_project()
 
     
-    if cmd == &#x27;build&#x27;:
+    if cmd == 'build':
         pkg = build(proj)
         build_docs(proj)
-        print(f&quot;Built package at: {pkg}&quot;)
+        print(f"Built package at: {pkg}")
 
-    elif cmd == &#x27;docs&#x27;:
+    elif cmd == 'docs':
         print(build_docs(proj))
         print(build_docs_html(proj))
 
-    elif cmd == &#x27;bundle&#x27;:
+    elif cmd == 'bundle':
         name = sys.argv[2] if len(sys.argv) &gt; 2 else None
         print(bundle(proj, name=name))
 
-    elif cmd == &#x27;publish&#x27;:
-        test = &#x27;--test&#x27; in sys.argv or &#x27;-t&#x27; in sys.argv
-        target = &quot;TestPyPI&quot; if test else &quot;PyPI&quot;
-        if input(f&quot;Publish to {target}? [y/N] &quot;).lower() != &#x27;y&#x27;:
-            print(&quot;Aborted&quot;); sys.exit(0)
+    elif cmd == 'publish':
+        test = '--test' in sys.argv or '-t' in sys.argv
+        target = "TestPyPI" if test else "PyPI"
+        if input(f"Publish to {target}? [y/N] ").lower() != 'y':
+            print("Aborted"); sys.exit(0)
         publish(proj, test=test)
 
     else:
-        print(f&quot;Unknown command: {cmd}&quot;)
-        sys.exit(1)</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-      <div data-show="$current === &#x27;build_docs_html&#x27;" class="stack">
-        <h2 id="build_docs_html">build_docs_html</h2>
-        <details class="surface stack">
-          <summary style="--contrast: 0.7; cursor: pointer">Module setup</summary>
-          <div>
-            <small style="--contrast: 0.6">IMPORTS</small>
-            <pre>
-              <code class="python">import json
-import html_tags as h
-from a_types import Project, Module, Export, Param, Return, ExportKind</code>
-            </pre>
-          </div>
-          <div>
-            <small style="--contrast: 0.6">SETUP</small>
-            <pre>
-              <code class="python">&quot;&quot;&quot;HTML documentation renderer for marimo-dev projects.
-
-    Renders a Project into a single-page HTML doc with Datastar-driven tab
-    switching. The parse step has already extracted everything needed — this
-    module is pure transformation from typed data to tag tree.
-
-    Layout: app-style grid
-      header → project name + version + description
-      nav    → module tabs (drive the $current signal)
-      main   → the active module&#x27;s exports (signature + docstring + source)
-      aside  → on-this-page anchors for the active module
-    &quot;&quot;&quot;</code>
-            </pre>
-          </div>
-        </details>
-        <section class="surface stack">
-          <h3 id="build_docs_html_signature_text">signature_text</h3>
-          <pre>
-            <code class="python">def signature_text(
+        print(f"Unknown command: {cmd}")
+        sys.exit(1)</code></pre></details></div></article></section><section id="build_docs_html"><h2>build_docs_html</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>from urllib.parse import quote
+from a_internal_html import tags, esc, page
+from a_types import Project, Module, Export, Param, Return, ExportKind</code></pre><h4>Constants</h4><pre><code>h = tags('head meta title link style body header main aside nav section article address div h1 h2 h3 h4 p a small span ul li details summary pre code')</code></pre></div></details><article id="build_docs_html_signature_text"><h3>signature_text</h3><span>func</span><div><pre><code>def signature_text(
     exp, # Export dataclass
 ):
-    &quot;&quot;&quot;Build a docments-style signature reconstruction from an Export.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def signature_text(
+    """Build a docments-style signature reconstruction from an Export."""</code></pre><details><summary>Source</summary><pre><code>def signature_text(
     exp, # Export dataclass
 ):       # full signature as plain text (ready for a &lt;pre&gt;&lt;code&gt;)
-    &quot;Build a docments-style signature reconstruction from an Export.&quot;
-    kw = &#x27;async def&#x27; if exp.kind == ExportKind.ASYNC else \
-         &#x27;class&#x27;      if exp.kind == ExportKind.CLASS else &#x27;def&#x27;
-    lines = [f&quot;{kw} {exp.final_name}(&quot;]
+    "Build a docments-style signature reconstruction from an Export."
+    kw = 'async def' if exp.kind == ExportKind.ASYNC else \
+         'class'      if exp.kind == ExportKind.CLASS else 'def'
+    lines = [f"{kw} {exp.final_name}("]
     for p in exp.params:
         lines.append(internal_fmt_param(p))
     lines.append(internal_fmt_return(exp.ret))
     if exp.doc:
         # Render docstring inside the signature block so it highlights as Python
-        lines.append(f&#x27;    &quot;&quot;&quot;{exp.doc}&quot;&quot;&quot;&#x27;)
-    return &#x27;\n&#x27;.join(lines)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_method_signature_text">method_signature_text</h3>
-          <pre>
-            <code class="python">def method_signature_text(
+        lines.append(f'    """{exp.doc}"""')
+    return '\n'.join(lines)</code></pre></details></div></article><article id="build_docs_html_method_signature_text"><h3>method_signature_text</h3><span>func</span><div><pre><code>def method_signature_text(
     m, # Method dataclass
 ):
-    &quot;&quot;&quot;Build a docments-style signature for a method (used inside classes).&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def method_signature_text(
+    """Build a docments-style signature for a method (used inside classes)."""</code></pre><details><summary>Source</summary><pre><code>def method_signature_text(
     m, # Method dataclass
 ):     # signature reconstruction, indented as a class method
-    &quot;Build a docments-style signature for a method (used inside classes).&quot;
-    lines = [f&quot;def {m.name}(&quot;]
+    "Build a docments-style signature for a method (used inside classes)."
+    lines = [f"def {m.name}("]
     for p in m.params:
         lines.append(internal_fmt_param(p))
     lines.append(internal_fmt_return(m.ret))
     if m.doc:
-        lines.append(f&#x27;    &quot;&quot;&quot;{m.doc}&quot;&quot;&quot;&#x27;)
-    return &#x27;\n&#x27;.join(lines)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_export">render_export</h3>
-          <pre>
-            <code class="python">def render_export(
+        lines.append(f'    """{m.doc}"""')
+    return '\n'.join(lines)</code></pre></details></div></article><article id="build_docs_html_render_export"><h3>render_export</h3><span>func</span><div><pre><code>def render_export(
     mod, # parent Module (for anchor id)
     exp, # Export to render
 ):
-    &quot;&quot;&quot;Render one export: heading, signature block, methods (if class), full source disclosure.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def render_export(
+    """Render one export: name, kind chip, signature block, methods (if class), full source disclosure."""</code></pre><details><summary>Source</summary><pre><code>def render_export(
     mod,  # parent Module (for anchor id)
     exp,  # Export to render
-):        # a &lt;section&gt; tag for this export
-    &quot;Render one export: heading, signature block, methods (if class), full source disclosure.&quot;
-    parts = [
-        h.h3(id=_export_id(mod, exp))(exp.final_name),
-    ]
+):        # an &lt;article&gt; for this export
+    "Render one export: name, kind chip, signature block, methods (if class), full source disclosure."
+    body = []
 
     # If the final name differs from the original, show that
     if exp.final_name != exp.name:
-        parts.append(h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(
-            &quot;originally &quot;, h.code(exp.name),
-        ))
+        body.append(h.small("originally ", h.code(esc(exp.name))))
 
-    # Signature + docstring as one highlighted code block
-    parts.append(h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(signature_text(exp))))
+    # Signature + docstring as one code block
+    body.append(internal_code(signature_text(exp)))
 
-    # For classes: render each method as a nested signature block
-    if exp.methods:
-        parts.append(h.h4({&quot;style&quot;: &quot;--contrast: 0.7&quot;})(&quot;Methods&quot;))
-        for m in exp.methods:
-            if m.name.startswith(&#x27;_&#x27;) and m.name != &#x27;__init__&#x27;:
-                continue  # skip private methods except __init__
-            parts.append(h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(method_signature_text(m))))
+    # For classes: each method as its own signature block (private ones skipped, except __init__)
+    methods = [m for m in exp.methods if not m.name.startswith('_') or m.name == '__init__']
+    if methods:
+        body.append(h.h4("Methods"))
+        body.extend(internal_code(method_signature_text(m)) for m in methods)
 
     # Full source, collapsed by default
-    parts.append(h.details(
-        h.summary({&quot;style&quot;: &quot;--contrast: 0.7; cursor: pointer&quot;})(&quot;Source&quot;),
-        h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(exp.clean_src)),
-    ))
+    body.append(h.details(h.summary("Source"), internal_code(exp.clean_src)))
 
-    return h.section({&quot;class&quot;: &quot;surface stack&quot;})(*parts)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_module_setup">render_module_setup</h3>
-          <pre>
-            <code class="python">def render_module_setup(
+    return h.article(
+        h.h3(esc(exp.final_name)),
+        h.span(exp.kind.value),
+        h.div(body),
+        id=internal_export_id(mod, exp),
+    )</code></pre></details></div></article><article id="build_docs_html_render_module_setup"><h3>render_module_setup</h3><span>func</span><div><pre><code>def render_module_setup(
     mod, # Module containing imports/consts/setup lists
 ):
-    &quot;&quot;&quot;Render the module&#x27;s imports / consts / setup inside a collapsed &lt;details&gt;.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python"># ── Module-setup block (imports / consts / setup) ────────────────────────────
-
+    """Render the module's imports / consts / setup inside a collapsed &lt;details&gt;."""</code></pre><details><summary>Source</summary><pre><code># ── Module rendering (one &lt;section&gt; per module) ──────────────────────────────
 
 def render_module_setup(
     mod, # Module containing imports/consts/setup lists
-):       # a &lt;details&gt; tag if there&#x27;s setup content, else None
-    &quot;Render the module&#x27;s imports / consts / setup inside a collapsed &lt;details&gt;.&quot;
-    has_any = mod.imports or mod.consts or mod.setup
-    if not has_any: return None
-
-    blocks = []
-    if mod.imports:
-        src = &#x27;\n&#x27;.join(i.src for i in mod.imports)
-        blocks.append(h.div(
-            h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(&quot;IMPORTS&quot;),
-            h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(src)),
-        ))
-    if mod.consts:
-        src = &#x27;\n&#x27;.join(c.src for c in mod.consts)
-        blocks.append(h.div(
-            h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(&quot;CONSTANTS&quot;),
-            h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(src)),
-        ))
-    if mod.setup:
-        src = &#x27;\n&#x27;.join(s.src for s in mod.setup)
-        blocks.append(h.div(
-            h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(&quot;SETUP&quot;),
-            h.pre()(h.code({&quot;class&quot;: &quot;python&quot;})(src)),
-        ))
-
-    return h.details({&quot;class&quot;: &quot;surface stack&quot;},
-        h.summary({&quot;style&quot;: &quot;--contrast: 0.7; cursor: pointer&quot;})(&quot;Module setup&quot;),
-        *blocks,
-    )</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_module_panel">render_module_panel</h3>
-          <pre>
-            <code class="python">def render_module_panel(
-    mod, # Module to render
-):
-    &quot;&quot;&quot;Render one module&#x27;s content as a panel (hidden unless $current matches).&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python"># ── Module rendering (one tab panel per module) ──────────────────────────────
-
-def render_module_panel(
-    mod, # Module to render
-):       # a &lt;div&gt; panel that shows/hides based on $current
-    &quot;Render one module&#x27;s content as a panel (hidden unless $current matches).&quot;
-    children = [
-        h.h2({&quot;id&quot;: mod.name})(mod.name),
+):       # a &lt;details&gt; element if there's setup content, else None
+    "Render the module's imports / consts / setup inside a collapsed &lt;details&gt;."
+    blocks = [
+        (label, '\n'.join(x.src for x in items))
+        for label, items in (('Imports', mod.imports), ('Constants', mod.consts), ('Setup', mod.setup))
+        if items
     ]
-
-    setup_block = render_module_setup(mod)
-    if setup_block is not None:
-        children.append(setup_block)
-
-    for exp in mod.public_exports:
-        children.append(render_export(mod, exp))
-
-    return h.div(
-        {&quot;data-show&quot;: f&quot;$current === &#x27;{mod.name}&#x27;&quot;,
-         &quot;class&quot;: &quot;stack&quot;},
-        *children,
-    )</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_tabs">render_tabs</h3>
-          <pre>
-            <code class="python">def render_tabs(
+    if not blocks: return None
+    return h.details(
+        h.summary("Module setup"),
+        h.div([(h.h4(label), internal_code(src)) for label, src in blocks]),
+    )</code></pre></details></div></article><article id="build_docs_html_render_module"><h3>render_module</h3><span>func</span><div><pre><code>def render_module(
+    mod, # Module to render
+):
+    """Render one module: heading, collapsed setup, then every public export."""</code></pre><details><summary>Source</summary><pre><code>def render_module(
+    mod, # Module to render
+):       # a &lt;section&gt; with the module heading, setup disclosure and exports
+    "Render one module: heading, collapsed setup, then every public export."
+    return h.section(
+        h.h2(esc(mod.name)),
+        render_module_setup(mod),
+        [render_export(mod, exp) for exp in mod.public_exports],
+        id=mod.name,
+    )</code></pre></details></div></article><article id="build_docs_html_render_sidebar"><h3>render_sidebar</h3><span>func</span><div><pre><code>def render_sidebar(
     proj, # Project
 ):
-    &quot;&quot;&quot;Render the tab strip — each button flips $current to that module name.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python"># ── Navigation &amp; sidebar ─────────────────────────────────────────────────────
+    """Render the table of contents: every module with links to its exports."""</code></pre><details><summary>Source</summary><pre><code># ── Table of contents ────────────────────────────────────────────────────────
 
-def render_tabs(
+def render_sidebar(
     proj, # Project
-):        # nav element with a button per module
-    &quot;Render the tab strip — each button flips $current to that module name.&quot;
-    modules = proj.nonempty_modules
-    buttons = [
-        h.button(
-            {&quot;class&quot;: &quot;btn&quot;,
-             &quot;data-on:click&quot;: f&quot;$current = &#x27;{m.name}&#x27;&quot;,
-             &quot;data-class&quot;: f&quot;{{active: $current === &#x27;{m.name}&#x27;}}&quot;},
-            m.name,
+):        # &lt;nav&gt; with one linked list per module
+    "Render the table of contents: every module with links to its exports."
+    return h.nav(
+        h.section(
+            h.h2(h.a(esc(mod.name), href=f"#{mod.name}")),
+            h.ul(
+                h.li(h.a(esc(exp.final_name), href=f"#{internal_export_id(mod, exp)}"))
+                for exp in mod.public_exports
+            ),
         )
-        for m in modules
-    ]
-    return h.div({&quot;class&quot;: &quot;stack&quot;})(*buttons)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_sidebar">render_sidebar</h3>
-          <pre>
-            <code class="python">def render_sidebar(
+        for mod in proj.documented_modules
+    )</code></pre></details></div></article><article id="build_docs_html_render_header"><h3>render_header</h3><span>func</span><div><pre><code>def render_header(
     proj, # Project
 ):
-    &quot;&quot;&quot;Render the &#x27;on this page&#x27; sidebar, scoped to the active module.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def render_sidebar(
-    proj, # Project
-):        # aside content — per-module on-this-page lists (only active one visible)
-    &quot;Render the &#x27;on this page&#x27; sidebar, scoped to the active module.&quot;
-    lists = []
-    for mod in proj.nonempty_modules:
-        if not mod.public_exports: continue
-        items = [
-            h.li(h.a({
-                &quot;href&quot;: f&quot;#{_export_id(mod, exp)}&quot;,
-                &quot;data-on:click&quot;: f&quot;$current = &#x27;{mod.name}&#x27;&quot;,
-            })(exp.final_name))
-            for exp in mod.public_exports
-        ]
-        lists.append(h.div(
-            {&quot;data-show&quot;: f&quot;$current === &#x27;{mod.name}&#x27;&quot;},
-            h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(&quot;ON THIS PAGE&quot;),
-            h.ul({&quot;role&quot;: &quot;list&quot;, &quot;class&quot;: &quot;stack&quot;, &quot;style&quot;: &quot;--space: -1&quot;},
-                 *items),
-        ))
-    return h.div({&quot;class&quot;: &quot;stack&quot;})(*lists)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_header">render_header</h3>
-          <pre>
-            <code class="python">def render_header(
-    proj, # Project
-):
-    &quot;&quot;&quot;Render the top-of-page project header.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python"># ── Header ───────────────────────────────────────────────────────────────────
+    """Render the page header: name, version and description on the left, project links on the right."""</code></pre><details><summary>Source</summary><pre><code># ── Header ───────────────────────────────────────────────────────────────────
 
 def render_header(
     proj, # Project
-):        # header content with name, version, description, optional repo link
-    &quot;Render the top-of-page project header.&quot;
+):        # (title block, links block) — the two children of &lt;header&gt;
+    "Render the page header: name, version and description on the left, project links on the right."
     meta = proj.meta
-    title_bits = [meta.name or &#x27;Untitled&#x27;]
-    if meta.version:
-        title_bits.append(h.small({&quot;style&quot;: &quot;--contrast: 0.6&quot;})(f&quot;v{meta.version}&quot;))
-
-    children = [
-        h.div({&quot;class&quot;: &quot;cluster&quot;, &quot;style&quot;: &quot;justify-content: flex-start&quot;},
-              *title_bits),
-    ]
-    if meta.desc:
-        children.append(h.p(meta.desc))
-    if meta.repo_url:
-        children.append(h.p(h.a({&quot;href&quot;: meta.repo_url})(meta.repo_url)))
-    return h.div({&quot;class&quot;: &quot;stack&quot;})(*children)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_render_page">render_page</h3>
-          <pre>
-            <code class="python">def render_page(
+    links = [
+        h.a(esc(url.split('://', 1)[-1].rstrip('/')), href=url)
+        for url in meta.urls.values()
+    ] + [h.a("llms.txt", href="llms.txt"), h.a("llms-full.txt", href="llms-full.txt")]
+    return (
+        h.div(
+            h.h1(esc(meta.name or 'Untitled'), meta.version and h.small(f"v{esc(meta.version)}")),
+            meta.desc and h.p(esc(meta.desc)),
+        ),
+        h.address(links),
+    )</code></pre></details></div></article><article id="build_docs_html_render_page"><h3>render_page</h3><span>func</span><div><pre><code>def render_page(
     proj, # the complete parsed Project
 ):
-    &quot;&quot;&quot;Assemble the full HTML page for a Project.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python"># ── Full page ────────────────────────────────────────────────────────────────
+    """Assemble the full single-page HTML document for a Project. Self-contained: inline CSS, no scripts."""</code></pre><details><summary>Source</summary><pre><code># ── Full page ────────────────────────────────────────────────────────────────
 
 def render_page(
     proj, # the complete parsed Project
-):        # a Safe string of the complete HTML document
-    &quot;Assemble the full HTML page for a Project.&quot;
-    modules = proj.nonempty_modules
+):        # the complete HTML document as a string
+    "Assemble the full single-page HTML document for a Project. Self-contained: inline CSS, no scripts."
+    modules = proj.documented_modules
     if not modules:
-        return h.html_doc(h.head(h.title(&quot;No modules&quot;)), h.body(h.p(&quot;Empty project&quot;)))
+        return page(h.head(h.title("No modules")), h.body(h.p("Empty project")))
 
-    # Initial signal: show the first module
-    init_current = modules[0].name
-
-    # On load: if the URL hash contains a module_export anchor, switch to that module.
-    # Expression parses &#x27;#utils_foo&#x27; → &#x27;utils&#x27; and sets $current if it&#x27;s a valid module.
-    module_names_js = json.dumps([m.name for m in modules])
-    on_load = (
-        f&quot;const mods = {module_names_js}; &quot;
-        &quot;const hash = location.hash.slice(1); &quot;
-        &quot;if (!hash) return; &quot;
-        # If hash is a plain module name, use it. Otherwise strip to first &#x27;_&#x27; segment.
-        &quot;const exact = mods.includes(hash) ? hash : null; &quot;
-        &quot;const prefix = hash.includes(&#x27;_&#x27;) ? hash.split(&#x27;_&#x27;)[0] : null; &quot;
-        &quot;const match = exact || (mods.includes(prefix) ? prefix : null); &quot;
-        &quot;if (match) $current = match;&quot;
-    )
-
-    body_content = h.body(
-        {&quot;class&quot;: &quot;app&quot;,
-         &quot;data-signals&quot;: json.dumps({&quot;current&quot;: init_current}),
-         &quot;data-init&quot;: on_load},
-        h.header({&quot;id&quot;: &quot;header&quot;, &quot;style&quot;: &quot;padding: var(--s)&quot;})(
-            render_header(proj),
-        ),
-        h.nav({&quot;id&quot;: &quot;nav&quot;, &quot;style&quot;: &quot;padding: var(--s)&quot;})(
-            render_tabs(proj),
-        ),
-        h.main({&quot;id&quot;: &quot;main&quot;, &quot;class&quot;: &quot;surface&quot;, &quot;style&quot;: &quot;padding: var(--s)&quot;},
-            *[render_module_panel(m) for m in modules],
-        ),
-        h.aside({&quot;id&quot;: &quot;aside&quot;, &quot;style&quot;: &quot;padding: var(--s)&quot;})(
-            render_sidebar(proj),
-        ),
-    )
-
+    name = proj.meta.name or 'Documentation'
     head_content = h.head(
-        h.meta(charset=&quot;utf-8&quot;),
-        h.meta(name=&quot;viewport&quot;, content=&quot;width=device-width, initial-scale=1&quot;),
-        h.title(f&quot;{proj.meta.name} docs&quot; if proj.meta.name else &quot;Documentation&quot;),
-        h.Favicon(&quot;📚&quot;),
-        h.Color_type_css(),
-        h.Pointer(),
-        h.Highlight(),
-        h.Datastar(),
+        h.meta(charset="utf-8"),
+        h.meta(name="viewport", content="width=device-width, initial-scale=1"),
+        proj.meta.desc and h.meta(name="description", content=proj.meta.desc),
+        h.title(esc(f"{name} docs" if proj.meta.name else name)),
+        internal_favicon(name[0].upper()),
+        h.style(internal_css_base()),
     )
-
-    return h.html_doc(head_content, body_content)</code>
-            </pre>
-          </details>
-        </section>
-        <section class="surface stack">
-          <h3 id="build_docs_html_build_docs_html">build_docs_html</h3>
-          <pre>
-            <code class="python">def build_docs_html(
+    body_content = h.body(
+        h.div(
+            h.style(internal_css_sheet()),
+            h.header(render_header(proj)),
+            h.main(h.style(internal_css_main()), [render_module(m) for m in modules]),
+            h.aside(h.style(internal_css_aside()), render_sidebar(proj)),
+            cls="sheet",
+        ),
+    )
+    return page(head_content, body_content)</code></pre></details></div></article><article id="build_docs_html_build_docs_html"><h3>build_docs_html</h3><span>func</span><div><pre><code>def build_docs_html(
     proj, # complete parsed Project
     path = None, # output path, defaults to {root}/{docs}/index.html
 ):
-    &quot;&quot;&quot;Write index.html alongside the existing llms.* files.&quot;&quot;&quot;</code>
-          </pre>
-          <details>
-            <summary style="--contrast: 0.7; cursor: pointer">Source</summary>
-            <pre>
-              <code class="python">def build_docs_html(
+    """Write index.html alongside the existing llms.* files."""</code></pre><details><summary>Source</summary><pre><code>def build_docs_html(
     proj,       # complete parsed Project
     path=None,  # output path, defaults to {root}/{docs}/index.html
 ):              # status message
-    &quot;Write index.html alongside the existing llms.* files.&quot;
+    "Write index.html alongside the existing llms.* files."
     from pathlib import Path
     docs = Path(proj.config.root) / proj.config.docs
     docs.mkdir(parents=True, exist_ok=True)
-    out = Path(path) if path else docs / &#x27;index.html&#x27;
+    out = Path(path) if path else docs / 'index.html'
     out.write_text(str(render_page(proj)))
-    return f&quot;Wrote HTML docs to {out}&quot;</code>
-            </pre>
-          </details>
-        </section>
-      </div>
-    </main>
-    <aside id="aside" style="padding: var(--s)">
-      <div class="stack">
-        <div data-show="$current === &#x27;types&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#types_rename" data-on:click="$current = &#x27;types&#x27;">rename</a>
-            </li>
-            <li>
-              <a href="#types_Config" data-on:click="$current = &#x27;types&#x27;">Config</a>
-            </li>
-            <li>
-              <a href="#types_Param" data-on:click="$current = &#x27;types&#x27;">Param</a>
-            </li>
-            <li>
-              <a href="#types_Return" data-on:click="$current = &#x27;types&#x27;">Return</a>
-            </li>
-            <li>
-              <a href="#types_Method" data-on:click="$current = &#x27;types&#x27;">Method</a>
-            </li>
-            <li>
-              <a href="#types_Import" data-on:click="$current = &#x27;types&#x27;">Import</a>
-            </li>
-            <li>
-              <a href="#types_Const" data-on:click="$current = &#x27;types&#x27;">Const</a>
-            </li>
-            <li>
-              <a href="#types_Setup" data-on:click="$current = &#x27;types&#x27;">Setup</a>
-            </li>
-            <li>
-              <a href="#types_ExportKind" data-on:click="$current = &#x27;types&#x27;">ExportKind</a>
-            </li>
-            <li>
-              <a href="#types_Export" data-on:click="$current = &#x27;types&#x27;">Export</a>
-            </li>
-            <li>
-              <a href="#types_ParsedFile" data-on:click="$current = &#x27;types&#x27;">ParsedFile</a>
-            </li>
-            <li>
-              <a href="#types_Module" data-on:click="$current = &#x27;types&#x27;">Module</a>
-            </li>
-            <li>
-              <a href="#types_Meta" data-on:click="$current = &#x27;types&#x27;">Meta</a>
-            </li>
-            <li>
-              <a href="#types_Project" data-on:click="$current = &#x27;types&#x27;">Project</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;parse&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#parse_read_config" data-on:click="$current = &#x27;parse&#x27;">read_config</a>
-            </li>
-            <li>
-              <a href="#parse_read_project" data-on:click="$current = &#x27;parse&#x27;">read_project</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;build_pkg&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#build_pkg_build" data-on:click="$current = &#x27;build_pkg&#x27;">build</a>
-            </li>
-            <li>
-              <a href="#build_pkg_bundle" data-on:click="$current = &#x27;build_pkg&#x27;">bundle</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;build_docs&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#build_docs_render_llms" data-on:click="$current = &#x27;build_docs&#x27;">render_llms</a>
-            </li>
-            <li>
-              <a href="#build_docs_render_llms_full" data-on:click="$current = &#x27;build_docs&#x27;">render_llms_full</a>
-            </li>
-            <li>
-              <a href="#build_docs_build_docs" data-on:click="$current = &#x27;build_docs&#x27;">build_docs</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;publish&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#publish_publish" data-on:click="$current = &#x27;publish&#x27;">publish</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;cli&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#cli_tidy" data-on:click="$current = &#x27;cli&#x27;">tidy</a>
-            </li>
-            <li>
-              <a href="#cli_nuke" data-on:click="$current = &#x27;cli&#x27;">nuke</a>
-            </li>
-            <li>
-              <a href="#cli_main" data-on:click="$current = &#x27;cli&#x27;">main</a>
-            </li>
-          </ul>
-        </div>
-        <div data-show="$current === &#x27;build_docs_html&#x27;">
-          <small style="--contrast: 0.6">ON THIS PAGE</small>
-          <ul role="list" class="stack" style="--space: -1">
-            <li>
-              <a href="#build_docs_html_signature_text" data-on:click="$current = &#x27;build_docs_html&#x27;">signature_text</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_method_signature_text" data-on:click="$current = &#x27;build_docs_html&#x27;">method_signature_text</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_export" data-on:click="$current = &#x27;build_docs_html&#x27;">render_export</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_module_setup" data-on:click="$current = &#x27;build_docs_html&#x27;">render_module_setup</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_module_panel" data-on:click="$current = &#x27;build_docs_html&#x27;">render_module_panel</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_tabs" data-on:click="$current = &#x27;build_docs_html&#x27;">render_tabs</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_sidebar" data-on:click="$current = &#x27;build_docs_html&#x27;">render_sidebar</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_header" data-on:click="$current = &#x27;build_docs_html&#x27;">render_header</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_render_page" data-on:click="$current = &#x27;build_docs_html&#x27;">render_page</a>
-            </li>
-            <li>
-              <a href="#build_docs_html_build_docs_html" data-on:click="$current = &#x27;build_docs_html&#x27;">build_docs_html</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </aside>
-  </body>
-</html>
+    return f"Wrote HTML docs to {out}"</code></pre></details></div></article></section></main><aside><style>
+@scope {
+    nav {
+        position: sticky;
+        inset-block-start: 1rem;
+        max-block-size: calc(100dvh - 2rem);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+    section { display: flex; flex-direction: column; gap: 0.3rem; }
+    h2 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0.6;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.15rem; }
+    li { font-size: 0.95rem; line-height: 1.25; overflow-wrap: anywhere; }
+    a { text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Narrow screens: the contents become one wrapping row of module links. */
+    @media (max-width: 48rem) {
+        nav { position: static; max-block-size: none; flex-direction: row; flex-wrap: wrap; gap: 0.4rem 1rem; }
+        ul { display: none; }
+    }
+}
+</style><nav><section><h2><a href="#types">types</a></h2><ul><li><a href="#types_rename">rename</a></li><li><a href="#types_Config">Config</a></li><li><a href="#types_Param">Param</a></li><li><a href="#types_Return">Return</a></li><li><a href="#types_Method">Method</a></li><li><a href="#types_Import">Import</a></li><li><a href="#types_Const">Const</a></li><li><a href="#types_Setup">Setup</a></li><li><a href="#types_ExportKind">ExportKind</a></li><li><a href="#types_Export">Export</a></li><li><a href="#types_ParsedFile">ParsedFile</a></li><li><a href="#types_Module">Module</a></li><li><a href="#types_Meta">Meta</a></li><li><a href="#types_Project">Project</a></li></ul></section><section><h2><a href="#parse">parse</a></h2><ul><li><a href="#parse_read_config">read_config</a></li><li><a href="#parse_read_project">read_project</a></li></ul></section><section><h2><a href="#build_pkg">build_pkg</a></h2><ul><li><a href="#build_pkg_build">build</a></li><li><a href="#build_pkg_bundle">bundle</a></li></ul></section><section><h2><a href="#build_docs">build_docs</a></h2><ul><li><a href="#build_docs_render_llms">render_llms</a></li><li><a href="#build_docs_render_llms_full">render_llms_full</a></li><li><a href="#build_docs_build_docs">build_docs</a></li></ul></section><section><h2><a href="#publish">publish</a></h2><ul><li><a href="#publish_publish">publish</a></li></ul></section><section><h2><a href="#cli">cli</a></h2><ul><li><a href="#cli_tidy">tidy</a></li><li><a href="#cli_nuke">nuke</a></li><li><a href="#cli_main">main</a></li></ul></section><section><h2><a href="#build_docs_html">build_docs_html</a></h2><ul><li><a href="#build_docs_html_signature_text">signature_text</a></li><li><a href="#build_docs_html_method_signature_text">method_signature_text</a></li><li><a href="#build_docs_html_render_export">render_export</a></li><li><a href="#build_docs_html_render_module_setup">render_module_setup</a></li><li><a href="#build_docs_html_render_module">render_module</a></li><li><a href="#build_docs_html_render_sidebar">render_sidebar</a></li><li><a href="#build_docs_html_render_header">render_header</a></li><li><a href="#build_docs_html_render_page">render_page</a></li><li><a href="#build_docs_html_build_docs_html">build_docs_html</a></li></ul></section></nav></aside></div></body></html>

@@ -50,19 +50,30 @@ def internal_apply_renames(
 
 @app.function
 def internal_rewrite_import(
-    src: str,              # import statement source
-    mod_names: list[str],  # module names in this project
-) -> str:                  # rewritten import with relative path
-    "Rewrite cross-notebook imports to relative package imports."
+    src: str,                # import statement source
+    mod_map: dict[str, str], # notebook stem → module name
+) -> str:                    # rewritten import with relative path
+    "Rewrite cross-notebook imports (`from a_types import X`) to relative package imports."
     if not src.strip().startswith('from '): return src
     parts = src.split()
     if len(parts) < 2: return src
     module = parts[1]
-    if module.startswith('.'): return src
-    stripped = re.sub(r'^[a-z]_', '', module)
-    if stripped in mod_names:
-        return src.replace(f'from {module}', f'from .{stripped}')
+    if module in mod_map:
+        return src.replace(f'from {module}', f'from .{mod_map[module]}', 1)
     return src
+
+
+@app.function
+def internal_import_roots(
+    src: str,     # import statement source
+) -> list[str]:   # top-level module names it imports, e.g. ['ast', 're']
+    "Top-level module names of an import statement."
+    parts = src.split(None, 1)
+    if len(parts) < 2: return []
+    if parts[0] == 'from': roots = [parts[1].split()[0]]
+    elif parts[0] == 'import': roots = [p.split()[0] for p in parts[1].split(',') if p.strip()]
+    else: return []
+    return [r.split('.')[0] for r in roots if r.split('.')[0]]
 
 
 @app.cell(hide_code=True)
@@ -84,12 +95,12 @@ def internal_write(
 
 @app.function
 def internal_write_module(
-    path: Path,            # output .py file path
-    mod: Module,           # parsed module data
-    mod_names: list[str],  # all module names for import rewriting
+    path: Path,              # output .py file path
+    mod: Module,             # parsed module data
+    mod_map: dict[str, str], # notebook stem → module name, for import rewriting
 ):
     "Write a single .py module file from a Module."
-    imports = '\n'.join(internal_rewrite_import(i.src, mod_names) for i in mod.imports)
+    imports = '\n'.join(internal_rewrite_import(i.src, mod_map) for i in mod.imports)
     consts  = '\n'.join(c.src for c in mod.consts)
     setup   = '\n'.join(s.src for s in mod.setup)
 
@@ -198,10 +209,10 @@ def build(
     if pkg.exists(): shutil.rmtree(pkg)
     pkg.mkdir(parents=True, exist_ok=True)
 
-    mod_names = proj.mod_names
+    mod_map = proj.mod_map
     for mod in proj.modules:
         if mod.name != 'index' and mod.has_exports:
-            internal_write_module(pkg / f'{mod.name}.py', mod, mod_names)
+            internal_write_module(pkg / f'{mod.name}.py', mod, mod_map)
 
     internal_write_init(pkg / '__init__.py', proj)
     if cfg.app_parts:
@@ -217,31 +228,19 @@ def bundle(
 ) -> str:                    # path to bundled file
     "Bundle all modules into a single Python file with PEP 723 deps."
     cfg, meta = proj.config, proj.meta
-    mod_names = set(proj.mod_names)
+    nb_stems = set(proj.mod_map)
 
-    # Collect external imports, deduplicate
+    # Collect external imports, deduplicate; cross-notebook imports are dropped
     seen_imports: set[str] = set()
     external_imports: list[str] = []
     dep_modules: set[str] = set()
 
     for mod in proj.modules:
         for imp in mod.imports:
-            is_local = False
-            if imp.src.startswith('from '):
-                parts = imp.src.split()
-                if len(parts) >= 2:
-                    root_mod = re.sub(r'^[a-z]_', '', parts[1]).split('.')[0]
-                    if root_mod in mod_names: is_local = True
-                    elif parts[1].split('.')[0] not in sys.stdlib_module_names:
-                        dep_modules.add(parts[1].split('.')[0])
-            elif imp.src.startswith('import '):
-                parts = imp.src.split()
-                if len(parts) >= 2:
-                    root_mod = parts[1].split('.')[0]
-                    if root_mod not in sys.stdlib_module_names:
-                        dep_modules.add(root_mod)
-
-            if not is_local and imp.src not in seen_imports:
+            roots = internal_import_roots(imp.src)
+            if any(r in nb_stems for r in roots): continue
+            dep_modules.update(r for r in roots if r not in sys.stdlib_module_names)
+            if imp.src not in seen_imports:
                 seen_imports.add(imp.src)
                 external_imports.append(imp.src)
 
@@ -250,23 +249,30 @@ def bundle(
     header = f'# /// script\n# dependencies = [{deps_str}]\n# ///'
 
     imports = '\n'.join(external_imports)
-    consts  = '\n'.join(c.src for m in proj.modules for c in m.consts)
-    setup   = '\n'.join(s.src for m in proj.modules for s in m.setup)
 
-    # Apply renames to exports and fix cross-references
-    exports = '\n\n'.join(
-        internal_apply_renames(e.clean_src, e.name, e.final_name)
-        for m in proj.modules for e in m.exports
+    # Modules in build order, each as consts → setup → exports, so a module's
+    # setup code can use anything defined by the modules before it.
+    body = '\n\n'.join(
+        part
+        for m in proj.modules
+        for part in (
+            '\n'.join(c.src for c in m.consts),
+            '\n'.join(s.src for s in m.setup),
+            '\n\n'.join(internal_apply_renames(e.clean_src, e.name, e.final_name) for e in m.exports),
+        )
+        if part.strip()
     )
+
+    # Fix cross-references to renamed symbols
     rename_map = {
         e.name: e.final_name
         for m in proj.modules for e in m.exports
         if e.final_name != e.name
     }
     for old, new in rename_map.items():
-        exports = re.sub(rf'\b{re.escape(old)}\b', new, exports)
+        body = re.sub(rf'\b{re.escape(old)}\b', new, body)
 
-    sections = [header, imports, consts, setup, exports]
+    sections = [header, imports, body]
 
     if cfg.app_parts:
         sections.append(internal_entry_point_src(cfg.app_parts))

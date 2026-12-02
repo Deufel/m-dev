@@ -29,7 +29,7 @@ skip_prefixes = ["XX_", "test_"]             # default
 application = "server:app:py_sse.serve"      # optional, enables __main__.py
 
 [tool.marimo-dev.renames]
-internal_ = "_"                              # internal_foo → _foo (private)
+internal_ = "_"                              # internal_foo → _foo (private); also file names
 dunder_   = "__"                             # dunder_init  → __init__
 ```
 
@@ -37,6 +37,8 @@ dunder_   = "__"                             # dunder_init  → __init__
 notebooks/
 ├─ a_utils.py            → exported as "utils" (letter prefix stripped)
 ├─ b_database.py         → exported as "database"
+├─ c_internal_html.py    → built as "_html": private module, usable by the
+│                          others, not re-exported, not in the docs
 ├─ XX_scratch.py         → skipped (XX_ prefix)
 ├─ test_stuff.py         → skipped (test_ prefix)
 
@@ -56,12 +58,15 @@ $ md bundle app.py
 
 $ md docs
   docs/
+  ├─ index.html           # single page API docs, inline CSS, no JS, no external requests
   ├─ llms.txt             # module index with export names
   └─ llms-full.txt        # complete cleaned source
 
 $ md publish [--test]
   builds package, then uploads to PyPI (or TestPyPI with --test)
-  requires ~/.pypirc with token
+  credentials are left to uv: UV_PUBLISH_TOKEN, or it prompts;
+  ~/.pypirc is used if present. Or push a v* tag and let
+  .github/workflows/publish.yml do it (trusted publishing, no token)
 
 $ md tidy
   removes __pycache__/, __marimo__/, .pytest_cache/, *.pyc

@@ -212,13 +212,13 @@ def _module_name(
     f: Path,       # notebook file path
     cfg: Config,   # project configuration
 ) -> str | None:   # module name or None to skip
-    "Extract module name from file path, or None to skip."
+    "Extract module name from file path, or None to skip. Renames apply, so `x_internal_foo.py` → `_foo`."
     if f.name.startswith('.'):
         return None
     if any(f.stem.startswith(p) for p in cfg.skip_prefixes):
         return None
     name = re.sub(r'^[a-z]_(\w+)', r'\1', f.stem)
-    return None if name.startswith('test') else name
+    return None if name.startswith('test') else rename(name, cfg.renames)
 
 def read_project(
     root: str = '.', # project root containing pyproject.toml and notebooks

@@ -7,7 +7,7 @@ def render_llms(
 ) -> str:                   # llms.txt content
     "Render llms.txt — module index with export names."
     lines = [f"# {proj.meta.name}\n", f"> {proj.meta.desc}\n"]
-    for mod in proj.nonempty_modules:
+    for mod in proj.documented_modules:
         names = ', '.join(e.final_name for e in mod.documented_exports)
         if names:
             lines.append(f"- [{mod.name}](/{mod.name}): {names}")
@@ -19,7 +19,7 @@ def render_llms_full(
 ) -> str:          # llms-full.txt content
     "Render llms-full.txt — complete cleaned source."
     parts = [f"# {proj.meta.name}\n\n> {proj.meta.desc}\n"]
-    for mod in proj.nonempty_modules:
+    for mod in proj.documented_modules:
         documented = mod.documented_exports
         if not documented: continue
         parts.append(f"## {mod.name}\n")
