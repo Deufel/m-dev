@@ -62,6 +62,14 @@ $ md docs
   ├─ llms.txt             # module index with export names
   └─ llms-full.txt        # complete cleaned source
 
+$ md status
+  version, whether src/ is in sync with the notebooks, git state
+  (uncommitted, unpushed, release tag), latest version on PyPI
+
+$ md bump [patch|minor|major|X.Y.Z]
+  rewrites the version in pyproject.toml (default: patch), rebuilds
+  package and docs, prints the git commands that release it
+
 $ md publish [--test]
   builds package, then uploads to PyPI (or TestPyPI with --test)
   credentials are left to uv: UV_PUBLISH_TOKEN, or it prompts;

@@ -6,7 +6,7 @@ from .parse import read_config, read_project
 from .build_pkg import build, bundle
 from .build_docs import render_llms, render_llms_full, build_docs
 from .publish import publish
-from .cli import tidy, nuke, main
+from .cli import tidy, nuke, status, bump, main
 from .build_docs_html import signature_text, method_signature_text, render_export, render_module_setup, render_module, render_sidebar, render_header, render_page, build_docs_html
 __all__ = [
     "Config",
@@ -25,6 +25,7 @@ __all__ = [
     "build",
     "build_docs",
     "build_docs_html",
+    "bump",
     "bundle",
     "main",
     "method_signature_text",
@@ -42,5 +43,6 @@ __all__ = [
     "render_page",
     "render_sidebar",
     "signature_text",
+    "status",
     "tidy",
 ]

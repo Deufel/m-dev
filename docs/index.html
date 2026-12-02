@@ -641,7 +641,8 @@ TOKEN_URLS = {'testpypi': 'https://test.pypi.org/manage/account/', 'pypi': 'http
 
     print(f"Publishing to {target}...")
     done = subprocess.run(['uv', 'publish', '--publish-url', PYPI_URLS[section]], env=env)
-    print(f"Published to {target}!" if done.returncode == 0 else f"Publish failed. If it was a 403, make a new token at {TOKEN_URLS[section]}")</code></pre></details></div></article></section><section id="cli"><h2>cli</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>import sys, shutil
+    print(f"Published to {target}!" if done.returncode == 0 else f"Publish failed. If it was a 403, make a new token at {TOKEN_URLS[section]}")</code></pre></details></div></article></section><section id="cli"><h2>cli</h2><details><summary>Module setup</summary><div><h4>Imports</h4><pre><code>import json, re, shutil, subprocess, sys
+from urllib.request import urlopen
 from pathlib import Path
 from b_parse import read_project
 from c_build_pkg import build, bundle
@@ -661,12 +662,73 @@ from g_build_docs_html import build_docs_html</code></pre></div></details><artic
     tidy()
     for d in ('dist', 'docs', 'src', 'temp'):
         shutil.rmtree(d, ignore_errors=True)
-    print("Nuked build artifacts")</code></pre></details></div></article><article id="cli_main"><h3>main</h3><span>func</span><div><pre><code>def main(
+    print("Nuked build artifacts")</code></pre></details></div></article><article id="cli_status"><h3>status</h3><span>func</span><div><pre><code>def status(
+    proj, # complete parsed project
+) -&gt; str:
+    """Where the project stands: notebooks, built package, git and PyPI."""</code></pre><details><summary>Source</summary><pre><code>def status(
+    proj, # complete parsed project
+) -&gt; str: # human readable report
+    "Where the project stands: notebooks, built package, git and PyPI."
+    meta, cfg = proj.meta, proj.config
+    pkg = Path(cfg.out) / meta.pkg_name
+    nbs = [p for p in Path(cfg.nbs).glob('*.py')]
+    n_exports = sum(len(m.public_exports) for m in proj.modules)
+    n_internal = sum(m.internal for m in proj.modules)
+
+    built = internal_built_version(pkg / '__init__.py')
+    newest_nb  = max((p.stat().st_mtime for p in nbs), default=0)
+    oldest_out = min((p.stat().st_mtime for p in pkg.glob('*.py')), default=0)
+    if built is None:            pkg_note = 'not built: run `md build`'
+    elif built != meta.version:  pkg_note = f'built as {built}: run `md build`'
+    elif newest_nb &gt; oldest_out: pkg_note = 'notebooks changed since last build: run `md build`'
+    else:                        pkg_note = 'up to date'
+
+    tag = f'v{meta.version}'
+    branch = internal_git('rev-parse', '--abbrev-ref', 'HEAD')
+    if branch is None: git_note = 'not a git repository'
+    else:
+        dirty  = len((internal_git('status', '--porcelain') or '').splitlines())
+        tagged = bool(internal_git('tag', '--list', tag))
+        ahead  = internal_git('rev-list', '--count', '@{u}..HEAD')
+        git_note = ', '.join(x for x in (
+            branch,
+            f'{dirty} uncommitted' if dirty else 'clean',
+            f'{ahead} unpushed' if ahead not in (None, '0') else '',
+            f'tag {tag} exists' if tagged else f'no tag {tag}',
+        ) if x)
+
+    live = internal_pypi_version(meta.name)
+    if live is None:           pypi_note = 'unknown (offline, or never published)'
+    elif live == meta.version: pypi_note = f'{live} is released'
+    else:                      pypi_note = f'{live} is latest, {meta.version} not released'
+
+    return '\n'.join([
+        f'{meta.name} {meta.version}',
+        f'  notebooks  {len(proj.modules)} modules ({n_internal} internal), {n_exports} public exports in {cfg.nbs}/',
+        f'  package    {pkg}: {pkg_note}',
+        f'  git        {git_note}',
+        f'  pypi       {pypi_note}',
+    ])</code></pre></details></div></article><article id="cli_bump"><h3>bump</h3><span>func</span><div><pre><code>def bump(
+    part: str = 'patch', # 'patch', 'minor', 'major', or an explicit 'X.Y.Z'
+    root: str = '.', # project root containing pyproject.toml
+) -&gt; tuple[str, str]:
+    """Rewrite the version in pyproject.toml [project]. Everything else follows from a rebuild."""</code></pre><details><summary>Source</summary><pre><code>def bump(
+    part: str = 'patch',          # 'patch', 'minor', 'major', or an explicit 'X.Y.Z'
+    root: str = '.',              # project root containing pyproject.toml
+) -&gt; tuple[str, str]:             # (old version, new version)
+    "Rewrite the version in pyproject.toml [project]. Everything else follows from a rebuild."
+    path = Path(root) / 'pyproject.toml'
+    text = path.read_text()
+    m = re.search(r'(?ms)^\[project\]\s*$.*?^version\s*=\s*"([^"]+)"', text)
+    if not m: raise ValueError('no version = "..." under [project] in pyproject.toml')
+    old, new = m.group(1), internal_next_version(m.group(1), part)
+    path.write_text(text[:m.start(1)] + new + text[m.end(1):])
+    return old, new</code></pre></details></div></article><article id="cli_main"><h3>main</h3><span>func</span><div><pre><code>def main(
 ):
     """Entry point for the md command."""</code></pre><details><summary>Source</summary><pre><code>def main():
     "Entry point for the md command."
     if len(sys.argv) &lt; 2:
-        print("Usage: md [build|docs|bundle|publish|tidy|nuke]")
+        print("Usage: md [build|docs|bundle|status|bump|publish|tidy|nuke]")
         sys.exit(1)
 
     cmd = sys.argv[1]
@@ -674,8 +736,19 @@ from g_build_docs_html import build_docs_html</code></pre></div></details><artic
     if cmd == 'tidy':  tidy(); return
     if cmd == 'nuke':  nuke(); return
 
+    if cmd == 'bump':
+        try: old, new = bump(sys.argv[2] if len(sys.argv) &gt; 2 else 'patch')
+        except ValueError as e: print(e); sys.exit(1)
+        proj = read_project()
+        build(proj); build_docs(proj); build_docs_html(proj)
+        print(f"{old} → {new}  (pyproject.toml, package and docs rebuilt)")
+        print(f"Release:  git commit -am v{new} &amp;&amp; git tag v{new} &amp;&amp; git push origin HEAD v{new}")
+        return
+
     # Everything else needs the project
     proj = read_project()
+
+    if cmd == 'status': print(status(proj)); return
 
     
     if cmd == 'build':
@@ -907,4 +980,4 @@ def render_page(
         ul { display: none; }
     }
 }
-</style><nav><section><h2><a href="#types">types</a></h2><ul><li><a href="#types_rename">rename</a></li><li><a href="#types_Config">Config</a></li><li><a href="#types_Param">Param</a></li><li><a href="#types_Return">Return</a></li><li><a href="#types_Method">Method</a></li><li><a href="#types_Import">Import</a></li><li><a href="#types_Const">Const</a></li><li><a href="#types_Setup">Setup</a></li><li><a href="#types_ExportKind">ExportKind</a></li><li><a href="#types_Export">Export</a></li><li><a href="#types_ParsedFile">ParsedFile</a></li><li><a href="#types_Module">Module</a></li><li><a href="#types_Meta">Meta</a></li><li><a href="#types_Project">Project</a></li></ul></section><section><h2><a href="#parse">parse</a></h2><ul><li><a href="#parse_read_config">read_config</a></li><li><a href="#parse_read_project">read_project</a></li></ul></section><section><h2><a href="#build_pkg">build_pkg</a></h2><ul><li><a href="#build_pkg_build">build</a></li><li><a href="#build_pkg_bundle">bundle</a></li></ul></section><section><h2><a href="#build_docs">build_docs</a></h2><ul><li><a href="#build_docs_render_llms">render_llms</a></li><li><a href="#build_docs_render_llms_full">render_llms_full</a></li><li><a href="#build_docs_build_docs">build_docs</a></li></ul></section><section><h2><a href="#publish">publish</a></h2><ul><li><a href="#publish_publish">publish</a></li></ul></section><section><h2><a href="#cli">cli</a></h2><ul><li><a href="#cli_tidy">tidy</a></li><li><a href="#cli_nuke">nuke</a></li><li><a href="#cli_main">main</a></li></ul></section><section><h2><a href="#build_docs_html">build_docs_html</a></h2><ul><li><a href="#build_docs_html_signature_text">signature_text</a></li><li><a href="#build_docs_html_method_signature_text">method_signature_text</a></li><li><a href="#build_docs_html_render_export">render_export</a></li><li><a href="#build_docs_html_render_module_setup">render_module_setup</a></li><li><a href="#build_docs_html_render_module">render_module</a></li><li><a href="#build_docs_html_render_sidebar">render_sidebar</a></li><li><a href="#build_docs_html_render_header">render_header</a></li><li><a href="#build_docs_html_render_page">render_page</a></li><li><a href="#build_docs_html_build_docs_html">build_docs_html</a></li></ul></section></nav></aside></div></body></html>
+</style><nav><section><h2><a href="#types">types</a></h2><ul><li><a href="#types_rename">rename</a></li><li><a href="#types_Config">Config</a></li><li><a href="#types_Param">Param</a></li><li><a href="#types_Return">Return</a></li><li><a href="#types_Method">Method</a></li><li><a href="#types_Import">Import</a></li><li><a href="#types_Const">Const</a></li><li><a href="#types_Setup">Setup</a></li><li><a href="#types_ExportKind">ExportKind</a></li><li><a href="#types_Export">Export</a></li><li><a href="#types_ParsedFile">ParsedFile</a></li><li><a href="#types_Module">Module</a></li><li><a href="#types_Meta">Meta</a></li><li><a href="#types_Project">Project</a></li></ul></section><section><h2><a href="#parse">parse</a></h2><ul><li><a href="#parse_read_config">read_config</a></li><li><a href="#parse_read_project">read_project</a></li></ul></section><section><h2><a href="#build_pkg">build_pkg</a></h2><ul><li><a href="#build_pkg_build">build</a></li><li><a href="#build_pkg_bundle">bundle</a></li></ul></section><section><h2><a href="#build_docs">build_docs</a></h2><ul><li><a href="#build_docs_render_llms">render_llms</a></li><li><a href="#build_docs_render_llms_full">render_llms_full</a></li><li><a href="#build_docs_build_docs">build_docs</a></li></ul></section><section><h2><a href="#publish">publish</a></h2><ul><li><a href="#publish_publish">publish</a></li></ul></section><section><h2><a href="#cli">cli</a></h2><ul><li><a href="#cli_tidy">tidy</a></li><li><a href="#cli_nuke">nuke</a></li><li><a href="#cli_status">status</a></li><li><a href="#cli_bump">bump</a></li><li><a href="#cli_main">main</a></li></ul></section><section><h2><a href="#build_docs_html">build_docs_html</a></h2><ul><li><a href="#build_docs_html_signature_text">signature_text</a></li><li><a href="#build_docs_html_method_signature_text">method_signature_text</a></li><li><a href="#build_docs_html_render_export">render_export</a></li><li><a href="#build_docs_html_render_module_setup">render_module_setup</a></li><li><a href="#build_docs_html_render_module">render_module</a></li><li><a href="#build_docs_html_render_sidebar">render_sidebar</a></li><li><a href="#build_docs_html_render_header">render_header</a></li><li><a href="#build_docs_html_render_page">render_page</a></li><li><a href="#build_docs_html_build_docs_html">build_docs_html</a></li></ul></section></nav></aside></div></body></html>
